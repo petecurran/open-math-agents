@@ -10,6 +10,8 @@ A separate argument handles any number of prime factors. An odd prime is shared 
 
 For every other unitary perfect number the sum of the reciprocals of its shared odd primes exceeds $10^{-11}$. The calculation covers every binary exponent and allows arbitrarily many prime factors. [Proof and finite forest enumeration](shared-prime-bound.md)
 
+Combining that forest estimate with Kevin Ford's sieve theorem bounds the least shared prime by an absolute power of $\log(a+3)$. If the least shared prime grows without bound along a family, the reciprocal sum of shared primes must diverge, and some shared prime must eventually have more suppliers than any prescribed fixed power of that prime. [Sieve argument and hypotheses](least-shared-prime.md)
+
 A [Lean proof](SuccessorHeight.lean) gives a bound at every depth of a chain starting at a divisor of $2^a+1$, where each next entry divides its predecessor plus one with cofactor at least two. If $a\ge2$, the last entry $q\ge2$, and $2^u\mid q+1$ for $u\ge3$, then $2u\le a+1$.
 
 ## Reproduce the calculation
