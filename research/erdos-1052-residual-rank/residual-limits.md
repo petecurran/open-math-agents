@@ -1,0 +1,24 @@
+# What an unbounded family would force at residual primes
+
+Write \(a=v_2(n)\), \(B=2^a+1\), \(T=n/(2^a B)\), and \(R=\{p:p\mid T\}\). Let \(m_p(n)\) be the number of **odd** components \(x\) with \(p\mid x+1\). It is zero outside \(R\) by the odd-component balance. The following restrictions apply to every binary parity.
+
+**Fixed-prime supply bounds.** In any family in which \(m_p(n)\) is bounded for each fixed odd prime \(p\), and for every fixed \(k\), there are \(\varepsilon>0\) and \(A\) such that whenever \(a>A\) the sum of \(1/p\) outside the \(k\) smallest primes in \(R\) exceeds \(\varepsilon\). The constants may depend on the family and on \(k\). In particular, a family with \(a\) unbounded and \(|R|\) bounded forces unbounded numbers of suppliers at some fixed prime.
+
+Suppose this failed. Take a sequence with \(a\) tending to infinity and reciprocal tail tending to zero. Pass to a subsequence on which each of the first \(k\) primes of \(R\) is constant or tends to infinity, first holding their number fixed if it is below \(k\). If \(F\) denotes the constant primes, the reciprocal sum on \(R\setminus F\) tends to zero. The abundance of the components at these latter primes tends to one because \(\prod(1-1/p)\ge1-\sum1/p\).
+
+An exterior component \(x\) with base outside \(R\) has \(x+1=2^u d\), where \(d\) is supported on \(R\) and \(u\le2\). This follows from the order of 2 modulo an exterior base, as in the rank proofs. Every pair \((u,d)\) identifies at most one such component. If \(d\) uses a prime outside \(F\), the total reciprocal sum of possible \(d\)'s is at most
+
+$$\prod_{p\in F}(1-1/p)^{-1}
+ \left(\prod_{p\in R\setminus F}(1-1/p)^{-1}-1\right)=o(1).$$
+
+The corresponding abundances \(1/(1-1/(2^u d))\) therefore also have product tending to one. For the remaining exterior labels with \(d>1\), each component is one of the at most \(\sum_{p\in F}m_p(n)\) suppliers to \(F\). This number is uniformly bounded. The case \(d=1\) can only give the exterior component 3. Together with the at most \(k\) internal components at \(F\), a bounded list remains. Extract a subsequence on which each entry stays fixed or tends to infinity. The limiting odd abundance is now a finite product \(\prod(1+1/x)\) equal to two. Each factor has odd denominator and even numerator. Equality would require exactly one factor and \(x+1=2x\), impossible at any odd component \(x>1\). The empty product also fails.
+
+**Many small residual primes with a uniform growth bound on suppliers.** Suppose there are constants \(b,M\) such that \(m_p(n)\le M p^b\) throughout a family. For each \(k\) there exist constants \(A,L\) such that every member with \(a>A\) has at least \(k\) distinct residual primes below \(L\). This applies in particular to each individual fixed powerful core in the event's R2.H2, because every fixed core exponent is fixed and every other odd prime has exponent at most one.
+
+The needed additional fact is that the sum of \(1/x\) over odd components \(x>X\) tends uniformly to zero. Higher prime powers are bounded by the tail of the convergent sum of \(r^{-e}\) over integers \(r\ge2,e\ge2\). For a prime component \(x\), write \(x+1=2^u d\). Fix an integer \(j>b+2\). If \(d\) has at most \(j\) prime factors counted with multiplicity, \((x+1)/2\) has at most \(j+1\) distinct prime divisors. The reciprocals of all such primes converge by Ford's shifted-prime bound and partial summation. [Ford, Corollary 1](https://www.ford126.web.illinois.edu/wwwpapers/HR_shift.pdf)
+
+Otherwise charge \(x\) to the least odd prime \(p\mid d\). Its reciprocal is at most \(1/p^{j+1}\) since \(x\ge d\). For \(p\ge Y\) the total charge is at most \(M\sum_{h\ge Y}h^{b-j-1}\), which tends to zero. For \(p<Y\) there are at most \(\sum_{p<Y}Mp^b\) charges, each at most \(1/X\). First choose \(Y\), then \(X\). This proves uniformity.
+
+If the claimed small residual primes did not exist, take \(a\) tending to infinity while the \(k\)-th residual prime tends to infinity or is absent. After taking a subsequence, only a finite set \(F\) of residual primes can stabilize. For any fixed component value \(x\) that eventually occurs, each odd factor of \(x+1\) necessarily belongs to \(F\). Except for Mersenne prime components, such values are suppliers to the finitely many primes in \(F\), so only finitely many can stabilize. A Mersenne component outside \(R\) must equal 3 by the exterior valuation bound. Inside \(R\), a stabilizing Mersenne component has its base in \(F\), which is finite. Taking a diagonal subsequence and using the uniform reciprocal tail, the abundance again converges to a finite product of odd-component factors. The same parity contradiction finishes the proof.
+
+Both assertions constrain hypothetical infinite families. Neither gives a bound on \(a\) when residual primes and shared-prime supplier counts may both increase.
