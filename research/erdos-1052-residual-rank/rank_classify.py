@@ -62,9 +62,12 @@ def divisors_of(n):
     return tuple(ds)
 
 
-def solve(a,seed,rank,bound,required):
+def solve(a,seed,rank,bound,required,even_six=False):
     answers=set()
     nodes=0
+    one_large=even_six and a>=16
+    if even_six:
+        small_pool=[p for p in range(3,256,2) if (not one_large or p!=5) and factor(p)==(p,)]
     for outside,initial,vbudget,ratio in partitions(a,seed,rank,bound,required):
         def search(row,need,v,remaining):
             nonlocal nodes
@@ -79,6 +82,20 @@ def solve(a,seed,rank,bound,required):
                 answers.add(n)
             if remaining<=1 or slots<max(1,len(need)):
                 return
+            if even_six:
+                if one_large:
+                    known=need|used
+                    big=sum(p>=40000 for p in known)
+                    if 5 in known or big>1:
+                        return
+                    if (big or slots==len(need)) and v>sum(ord2(p+1) for p in need)+13*(slots-len(need)):
+                        return
+                others=[p for p in small_pool if p not in need and p not in outside and p not in used]
+                assert len(others)>=slots-len(need)
+                smallest=[max(last+1,p**(seed.get(p,0)+1)) for p in need]
+                smallest.extend(max(last+1,p) for p in others[:slots-len(need)])
+                if prod(Q(x+1,x) for x in smallest)<remaining:
+                    return
             if bound and v>sum(ord2(p+1) for p in need)+(slots-len(need))*bound.bit_length():
                 return
             P,Q0=remaining.numerator,remaining.denominator
@@ -87,14 +104,16 @@ def solve(a,seed,rank,bound,required):
                 w=prime_power(x)
                 if not w:return None
                 p,e=w
-                if p in outside or p in used or (bound and p>bound) or e<=seed.get(p,0):
+                if p in outside or p in used or (bound and p>bound) or e<=seed.get(p,0) or (one_large and p==5):
                     return None
                 return p
             def finish(xs):
+                if sum(ord2(x+1) for x in xs)!=v:
+                    return
                 pp=[admissible(x) for x in xs]
                 if None in pp or len(set(pp))!=len(pp) or not need<=set(pp):
                     return
-                if sum(ord2(x+1) for x in xs)!=v:
+                if one_large and sum(p>=40000 for p in used|set(pp))>1:
                     return
                 all_xs=list(outside.values())+[x for p,x in row]+list(xs)
                 n=2**a*prod(all_xs)
@@ -106,6 +125,31 @@ def solve(a,seed,rank,bound,required):
                 return
             if slots==2:
                 # (diff*x-Q0)(diff*y-Q0)=P*Q0 for two remaining components.
+                if even_six:
+                    low=max(last+1,Q0//diff+1)
+                    high=2*P//diff
+                    limit=(P*Q0+Q0)//diff
+                    if high-low<=20000:
+                        candidates=range(low if low%2 else low+1,high+1,2)
+                    elif need or one_large:
+                        # At least one of the two bases lies in this pool. It
+                        # can be the larger component, so use the full limit.
+                        bases=[min(need)] if need else [p for p in range(3,40000,2) if factor(p)==(p,)]
+                        candidates=set()
+                        for p in bases:
+                            x=p**(seed.get(p,0)+1)
+                            while x<=limit:
+                                if x>=low:
+                                    candidates.add(x)
+                                x*=p
+                    else:
+                        candidates=None
+                    if candidates is not None:
+                        for x in candidates:
+                            y,rem=divmod(Q0*(x+1),diff*x-Q0)
+                            if not rem and y>last and y!=x and y%2:
+                                finish((x,y))
+                        return
                 for d in divisors_of(P*Q0):
                     if d*d>=P*Q0 or (d+Q0)%diff:
                         continue

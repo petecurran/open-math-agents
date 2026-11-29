@@ -22,7 +22,7 @@ def odd_seed_base(x):
     return p if p==ff[-1] and pow(2,odd(p-1),p)==p-1 else None
 
 
-def check(S,m,B,X,C,binary_odd=False):
+def check(S,m,B,X,C,binary_odd=False,large_supplier=False):
     # S lists the distinguished small primes. There are m more, all >= B.
     labels=[(1,())]
     for q in S:
@@ -83,12 +83,27 @@ def check(S,m,B,X,C,binary_odd=False):
                 table=None
         return correction,(None if table is None else sorted({z for z,b in table})),relaxed
 
+    def families():
+        if not large_supplier:
+            yield options,m
+            return
+        if m:
+            yield options,m-1
+        for j,q in enumerate(S):
+            cost=fac(odd(q+1))
+            if any(r not in S and not (m and r>=B) for r in cost):
+                continue
+            special=options.copy()
+            special[j]=[(F(1),F(1),-1,cost)]
+            yield special,m
+
     maximum=F(0)
-    for row in product(*options):
+    rows=((row,slots) for choices,slots in families() for row in product(*choices))
+    for row,free_slots in rows:
         lower=prod(x for x,f,b,cost in row)
         if lower>=2:
             continue
-        uncertainty=F(B+1,B)**m*prod(f for x,f,b,cost in row)
+        uncertainty=F(B+1,B)**free_slots*prod(f for x,f,b,cost in row)
         cap=[b for x,f,b,cost in row]
         valid=True
         for x,f,b,cost in row:
