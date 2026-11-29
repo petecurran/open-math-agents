@@ -13,7 +13,16 @@ def prime_range(low, high):
     return [q for q in range(low, high) if fac(q)==(q,)]
 
 
-def check(S,m,B,X,C):
+@cache
+def odd_seed_base(x):
+    if x<=1 or x%8 not in (1,3):
+        return None
+    ff=fac(x)
+    p=ff[0]
+    return p if p==ff[-1] and pow(2,odd(p-1),p)==p-1 else None
+
+
+def check(S,m,B,X,C,binary_odd=False):
     # S lists the distinguished small primes. There are m more, all >= B.
     labels=[(1,())]
     for q in S:
@@ -26,10 +35,16 @@ def check(S,m,B,X,C):
         labels=new
     groups={}
     for d,v in labels:
-        if d>1:
+        if binary_odd:
+            for multiplier in (2,4):
+                x=multiplier*d-1
+                p=odd_seed_base(x)
+                if p is not None and p not in S:
+                    groups.setdefault(1,{}).setdefault(p,[]).append((F(x+1,x),v))
+        elif d>1:
             k,p=key(d)
             if k>=2 and p not in S:
-                groups.setdefault(k,{}).setdefault(p,[]).append((d,v))
+                groups.setdefault(k,{}).setdefault(p,[]).append((F(2*d,2*d-1),v))
     options=[]
     for q in S:
         x,e=q,1
@@ -51,12 +66,13 @@ def check(S,m,B,X,C):
             return all(b<0 or e<=b for b,e in zip(u,v))
         small=sum(F(1,d) for d,v in labels if fits(v,cap))
         delta=A-small
-        assert 0<=delta<2
-        correction=1/(1-delta/2)
+        omitted=(F(3,4) if binary_odd else F(1,2))*delta
+        assert 0<=omitted<1
+        correction=1/(1-omitted)
         table=[(F(1),cap)]
         relaxed=F(1)
         for items in groups.get(k,{}).values():
-            valid=[(F(2*d,2*d-1),v) for d,v in items if fits(v,cap)]
+            valid=[(w,v) for w,v in items if fits(v,cap)]
             relaxed*=max([F(1)]+[w for w,v in valid])
             if table is None:
                 continue
@@ -84,12 +100,16 @@ def check(S,m,B,X,C):
                         if cap[j]<0:valid=False
         if not valid:
             continue
-        for k in set(groups)|{0,2,3,4}:
+        classes={1} if binary_odd else set(groups)|{0,2,3,4}
+        for k in classes:
             remaining=cap.copy()
-            for p,t in [(5,2),(17,3),(257,4)]:
+            compulsory=[(3,1)] if binary_odd else [(5,2),(17,3),(257,4)]
+            for p,t in compulsory:
                 if k==t and p in S:
                     j=S.index(p)
                     if row[j][2]>=0:
+                        if binary_odd and row[j][2]==1:
+                            break
                         remaining[j]-=1
                         if remaining[j]<0:break
             else:
@@ -98,7 +118,7 @@ def check(S,m,B,X,C):
                     best=relaxed
                 else:
                     from bisect import bisect_left
-                    best=values[bisect_left(values,2/lower)-1]
+                    best=values[bisect_left(values,F(2)/lower)-1]
                 maximum=max(maximum,lower*uncertainty*correction*best)
     return maximum
 

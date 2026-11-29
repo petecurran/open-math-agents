@@ -12,15 +12,16 @@ from certified_factors import factor, proven_prime
 ROOT=Path(__file__).resolve().parent
 
 
-def seeds():
+def seeds(odd_binary=False):
     data={}
-    for line in (ROOT/'even-seeds.txt').read_text().splitlines():
+    name='odd-seeds.txt' if odd_binary else 'even-seeds.txt'
+    for line in (ROOT/name).read_text().splitlines():
         a,p,e=re.fullmatch(r'(\d+) (\[.*?\]) (\[.*?\])',line).groups()
         a=int(a)
         data[a]=dict(zip(literal_eval(p),literal_eval(e),strict=True))
         assert prod(q**v for q,v in data[a].items())==2**a+1
         assert all(proven_prime(q) and v>0 for q,v in data[a].items())
-    assert set(data)==set(range(2,141,2))
+    assert set(data)==set(range(1,124,2) if odd_binary else range(2,141,2))
     return data
 
 
@@ -35,10 +36,10 @@ def partitions(a,seed,rank,bound,required=()):
             outside={p:p**e for p,e in seed.items() if p not in J}
             need=J|set(required)
             for x in outside.values():
-                need.update(factor((x+1)//2))
+                need.update(factor((x+1)//2**ord2(x+1)))
             if len(need)>rank or any(p in outside or (bound and p>bound) for p in need):
                 continue
-            vbudget=a+1-len(outside)
+            vbudget=a+1-sum(ord2(x+1) for x in outside.values())
             if bound and vbudget>sum(ord2(p+1) for p in need)+(rank-len(need))*bound.bit_length():
                 continue
             ratio=Q(2**(a+1),2**a+1)*prod(Q(x,x+1) for x in outside.values())
@@ -71,6 +72,11 @@ def solve(a,seed,rank,bound,required):
             last=row[-1][1] if row else 1
             used={p for p,x in row}
             slots=min(rank-len(row),v)
+            if remaining==1 and not need and v==0:
+                all_xs=list(outside.values())+[x for p,x in row]
+                n=2**a*prod(all_xs)
+                assert (2**a+1)*prod(x+1 for x in all_xs)==2*n
+                answers.add(n)
             if remaining<=1 or slots<max(1,len(need)):
                 return
             if bound and v>sum(ord2(p+1) for p in need)+(slots-len(need))*bound.bit_length():
@@ -161,3 +167,15 @@ if __name__=='__main__':
         print('rank',r,'candidate exponents',[a for a,h,d in cases],'solutions',sorted(result))
     assert solve(18,ss[18],8,313,(3,5))[1]==[146361946186458562560000]
     print('positive control recovered the fifth known unitary perfect number at residual rank eight')
+    result=set()
+    exponents=[]
+    for a,seed in seeds(True).items():
+        if a>=9 and a+1>5*8+2*len(seed):
+            continue
+        cap=249 if a>=9 else None
+        if not list(partitions(a,seed,5,cap)):
+            continue
+        exponents.append(a)
+        result.update(solve(a,seed,5,cap,())[1])
+    assert result=={6,90}
+    print('odd rank five, candidate exponents',exponents,'solutions',sorted(result))
