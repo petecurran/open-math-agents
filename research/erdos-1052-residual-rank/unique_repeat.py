@@ -185,7 +185,7 @@ def check_small_exponents():
 
 
 def check_extra_fermat_supplier():
-    # No supplier 11 when the fixed base is outside the eleven and the other
+    # No supplier 11 when the fixed base is outside the nine and the other
     # repeated primes together have reciprocal mass at most 10^-35.
     for p in range(19, 1000, 2):
         if prime(p) and p not in {19, 23, 41, 53, 257}:
@@ -197,6 +197,56 @@ def check_extra_fermat_supplier():
         assert not run(11, cutoff, repeat=None, amin=10, extra_factor=TAIL * correction)
     assert F(1, 10**11 + 1) + F(1, 10**35) < F(1, 10**11)
     assert F(1, 1009) + F(1, 10**35) < F(1, 1000)
+
+
+def check_seven_thirteen():
+    # With no extra exceptional Fermat divisor, a 2 mod 3 ordinary supplier
+    # must be paid by the binary seed, because both bases are 1 mod 3.
+    for p in (7, 13):
+        supplier_ceiling(p)
+        for s in [0, 1, 11] + [x for x in range(17, 97, 6) if prime(x)]:
+            empty(s, STEPS + [2000], p, 40, 2)
+        empty(5, STEPS + [2000], p, 10, 2, paid=True)
+        # For 10 <= a < 40 the paid ordinary supplier is either 5 or at
+        # least 11. In the latter case retain its abundance and discard its
+        # other forced children; all remaining simple vertices have label budget 1.
+        tree = profiles(1, 63, 0, {}, p)
+        for roots, _, value in configurations(tree, (), 0, 1, set(), 63):
+            paths = [parent_bound(r, roots, tree, 1, 63, p) for r in roots]
+            total = F(4, 3) * F(12, 11) * (1 + F(1, 2**10)) * (1 + F(1, p**2))
+            total *= TAIL * value / (1 - omitted(1, 63, p))
+            assert total * prod(F(y + 1, y - 1) for y in paths) < 2
+        empty(0, STEPS, p, 10, 2)
+        empty(1, STEPS, p, 10, 2)
+    d = seeds() | seeds(True)
+    assert all(small_seed_excludes(a, 7, d[a]) for a in range(1, 10))
+    assert all(small_seed_excludes(a, 13, d[a]) for a in range(1, 10) if a != 6)
+    assert F(13, 8) * F(170, 169) * F(20, 19)**3 < 2
+    assert F(13, 8) * F(170, 169) * F(8, 7) < 2
+
+
+def check_remaining_suppliers():
+    tables = seeds() | seeds(True)
+    for p in (11, 17, 19, 23, 41, 53, 257):
+        left = [a for a in range(1, 100) if not small_seed_excludes(a, p, tables[a])]
+        assert left == {17: [4], 257: [8]}.get(p, [])
+    # At 17, a=4 there is a supplier 5 or 11 and at most one further ordinary prime.
+    assert F(17, 16) * F(290, 289) * F(8, 5) * F(8, 7) < 2
+    # At 257, a=8 the known binary and repeated components rule out every supplier.
+    supplier_ceiling(257, a=8)
+    options = [0, 1] + [s for s in range(5, 97, 6) if prime(s)]
+    for s in options:
+        if s != 5:
+            empty(s, STEPS, 257, 8, 2)
+    rows = ledger(forest(5, STEPS, 257, 8, 2), 511, 257, 5)
+    assert rows and min(1 + sum(((q + 1) & -(q + 1)).bit_length() - 1 for q in row)
+                        for row in rows) == 11
+    supplier_ceiling(11)
+    for s in [0, 1] + [v for v in range(17, 97, 6) if prime(v)]:
+        empty(s, STEPS + [2000], 11, 40, 2)
+    empty(11, STEPS + [2000], 257, 40, 2)
+    assert pow(2, 5, 11) == 10 and pow(2, 4, 17) == 16 and pow(2, 8, 257) == 256
+    assert 19 % 5 == 4
 
 
 def check_seventeen():
@@ -218,5 +268,7 @@ if __name__ == '__main__':
     check_medium()
     check_small_exponents()
     check_extra_fermat_supplier()
+    check_seven_thirteen()
     check_seventeen()
-    print('Verified the unique-base bound, the eleven-base list for all a, and the 17-and-11 implications.')
+    check_remaining_suppliers()
+    print('Verified the unique-base bound, the nine-base list for all a, and the 17-and-11 implications.')

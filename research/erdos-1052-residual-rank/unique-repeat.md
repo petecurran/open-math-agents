@@ -1,12 +1,12 @@
-# Eleven possible bases when exactly one odd prime is repeated
+# Nine possible bases when exactly one odd prime is repeated
 
 Let \(n\) be unitary perfect. If exactly one odd prime \(p\) divides \(n\) to exponent at least two, then
 
 \[
-p\in\{3,5,7,11,13,17,19,23,41,53,257\}.
+p\in\{3,5,11,17,19,23,41,53,257\}.
 \]
 
-This restricts the base for every binary exponent, every exponent of the repeated prime, and every number of simple prime factors. The known examples with a repeated odd prime use 3 or 5. The other nine values are possibilities left by the proof. [Exact replay](unique_repeat.py)
+This restricts the base for every binary exponent, every exponent of the repeated prime, and every number of simple prime factors. The known examples with a repeated odd prime use 3 or 5. The other seven values are possibilities left by the proof. [Exact replay](unique_repeat.py)
 
 Write \(a=v_2(n)\), \(e=v_p(n)\), and \(B=2^a+1\). The unitary identity is the product of \(x+1\) over the exact prime-power components \(x\), equal to \(2n\). In particular, any ordinary odd prime dividing a component increment is supplied exactly once and occurs simply in \(n\). All solutions are even, since with odd \(n\) the 2-adic valuation of the product would force at most one prime-power component, which cannot itself give a solution.
 
@@ -63,6 +63,12 @@ If the supplier is in the seed it must be 5, since the order of 2 modulo 11 is 1
 
 For \(a<100\) use certified factorizations of \(B\). For each base under test, stop a descending branch at \(p\) and otherwise force each ordinary component. Reject a repeated ordinary demand or a square. If \(p\) is never demanded, the power-of-two argument applies. Otherwise let \(r\) count the copies already demanded, \(L\) be the exact abundance of the binary and forced ordinary components, and \(b=a-\sum_{q\text{ forced}}v_2(q+1)\). There are at most \(b\) further ordinary components, because the repeated component spends at least one binary valuation. Multiply \(L\) by \(1+p^{-\max(2,r)}\) and the abundances of the \(b\) smallest available ordinary primes. If 3 was already demanded, additional primes equal to 2 modulo 3 are ineligible. Negative budgets, lower bounds at least two, or upper bounds below two eliminate every tested pair. The same necessary tests retain 90 and Wall’s fifth example when run at their actual bases. [Certified factors](rank-factors.json)
 
+## Ruling out 7 and 13
+
+Both bases are 1 modulo 3. Whenever an ordinary prime supplies 3 it must divide the even binary exponent’s seed, since that seed has a prime factor equal to 2 modulo 3. The supplier is therefore already paid. At \(a\ge10\), the cases with no ordinary supplier close by 511, and the paid supplier 5 closes by 2,000 for both bases. For any other paid supplier use its abundance at most \(12/11\), together with \(4/3\) for 3. Discard its compulsory ordinary children as requirements, retaining them among the free simple vertices. At cutoff 63 every resulting upper bound is strictly below two. These tests use only \(e\ge2\). They are independent of the event’s earlier Lean search for the 13 branch at \(a=2\bmod4\). [Earlier event proof credited to @aroth01](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R1.H2.R1.H1.R1.H2.lean)
+
+For \(a<10\), the small-seed test eliminates everything except \(a=6,p=13\). Here the seed \(65=5\cdot13\) forces the simple components 5 and 3. Their abundance together with the binary component is \(13/8\). The repeated component uses at least one more binary valuation, leaving at most three for all further components. If 7 occurs then it spends all three valuations by itself. Otherwise every further ordinary prime is at least 19, since another prime that is 2 modulo 3 would supply a second 3. In the two cases the remaining abundance is at most \((170/169)(8/7)\) or \((170/169)(20/19)^3\), both less than \(16/13\).
+
 ## Consequence for the live 17-and-11 case
 
 When 17 is the sole repeated odd prime, its exponent must be even because \(17+1=18\). At \(a\ge6\) the supplier ceiling above also works with \(s\ge71\) and cutoff 63. The cases with no ordinary supplier and with \(s=23,29,41,47,53,59\) all close by 127. For \(a=1,3,5\), respectively, the seed forces 3 with its entire binary budget already spent, a square of 3, or both 3 and 11. At \(a=2\) the seed supplies 5. At \(a=4\), if 3 is absent, at most four ordinary components can occur, each at least 7. If 3 has a supplier \(s\ge23\), at most one further ordinary component can occur. In both cases the elementary upper bound in the replay is below two. Thus exactly one of 5 and 11 must occur, and it supplies 3.
@@ -74,3 +80,20 @@ If 11 occurs, then \(4\mid e\) because \(17^2+1\) supplies 5 when \(e=2\bmod4\).
 \]
 
 In particular 13 pays for 7, 103 pays for 13, 61 pays for 31 and 43 pays for 11. No other increment can consume any of those four ordinary primes. This applies to the entire 17-and-11 branch, including the open depth-nine event case.
+
+## Parity and binary exponent for the seven bases above 5
+
+If the sole repeated odd prime occurs to **odd** exponent, its base is **3 or 5**. For each of the seven remaining bases, the binary exponent is at least 100. The following table gives necessary conditions. A paid supplier divides the binary seed.
+
+| Repeated base | Unique ordinary supplier of 3 | Binary exponent |
+| --- | --- | --- |
+| 11, 19, 23, 41, 53 | 5, paid | 2 modulo 4 |
+| 17 | 5, paid | 2 modulo 4 |
+| 17 | 5 or 11, unpaid | 4 modulo 8 |
+| 257 | 5, unpaid | 8 modulo 16 |
+
+At \(a<100\) the certified seed test above eliminates all seven bases except the pairs \((a,p)=(4,17),(8,257)\). For \((4,17)\), the simple primes 3 and its supplier 5 or 11 spend at least three binary valuations, and the repeated component spends at least one. At most one further simple prime can occur, of size at least 7. The abundance is at most \((17/16)(290/289)(8/5)(8/7)<2\). For \((8,257)\) the supplier ceiling works for suppliers at least 97, and the cutoff-511 cover excludes all smaller suppliers except 5, including the alternatives with no ordinary supplier. With 5 the surviving small forests already require at least 11 binary valuations including the repeated component, exceeding the available nine.
+
+For 11 the supplier ceiling excludes all suppliers at least 97 and the individual small covers leave only 5. For 257 the unpaid 11 cover is empty by 2,000 and the paid 5 cover was already empty. For the four other bases besides 17 the preceding medium-base calculation leaves only 5 or 11. A paid supplier must be 5, since 11 cannot divide a seed with even binary exponent. With an unpaid supplier a divisor of the seed equal to 2 modulo 3 must be the repeated prime itself. This forces a Fermat divisor, impossible for 11 since its order of 2 is 10, and impossible for 19, 23, 41 and 53 by the medium-base calculation. For 17 and 257, divisibility of the seed gives the congruences in the table.
+
+For 11, 17, 23, 41, 53 and 257 an odd repeated exponent would supply a second 3. For 19 it would supply another 5 since \(19=-1\bmod 5\) and 5 is already supplied by the binary seed. [Replay of all seven bases](unique_repeat.py)
