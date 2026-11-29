@@ -55,17 +55,20 @@ def prime(x):
     return True
 
 
-def profiles(core,limit,previous=0,initial=None):
-    core_divs=divisors(core)
+def profiles(core,limit,previous=0,initial=None,capacity=None):
+    if capacity is None:
+        capacity=core
+    core_divs=divisors(capacity)
     core_primes=set(fac(core))
     forest=dict(initial or {})
     known=[]
     queue=[]
     def offer(d,children,spent):
         for v in core_divs:
-            if core%(spent*v):
+            if capacity%(spent*v):
                 continue
             n=2*v*d
+            n <<= ((previous+1)//n).bit_length()
             while n-1<=limit:
                 x=n-1
                 if x>previous and x>=3 and x not in core_primes and prime(x):
@@ -79,7 +82,7 @@ def profiles(core,limit,previous=0,initial=None):
             if t>bound:
                 break
             ns,ls,sub,_=forest[t]
-            if not used&ns and core%(cap*sub)==0:
+            if not used&ns and capacity%(cap*sub)==0:
                 subsets(d*t,ch+(t,),used|ns,cap*sub,i+1)
     known.extend(sorted(forest))
     subsets(1,(),frozenset(),1,0)
@@ -116,7 +119,7 @@ def core_data(c):
 
 
 @cache
-def missing_leaves(remaining,limit):
+def missing_leaves(remaining,limit,sharp=False):
     # Bound the denominator loss from leaves above the cutoff.
     loss=F(0)
     for d in divisors(remaining):
@@ -126,8 +129,9 @@ def missing_leaves(remaining,limit):
         # Fermat failure safely discards a candidate since this forest is simple.
         for _ in range(30):
             x=power-1
-            if pow(2,x-1,x)==1 and pow(3,x-1,x) in (0,1):
-                loss+=F(2,power)
+            if plausible_prime(x):
+                weight = F(tail_weight(x), PATH_SCALE) if sharp else 2
+                loss += F(weight, power)
             power*=2
         loss+=F(4,power)
     return loss
@@ -197,6 +201,45 @@ def parent_bound(r,roots,forest,left,limit):
     return best
 
 
+# Measure the loss of a path above q in units of 1 / PATH_SCALE.
+PATH_SCALE = 576
+
+
+@lru_cache(maxsize=200000)
+def tail_weight(q, depth=2):
+    if depth == 0:
+        return 2 * PATH_SCALE
+    # A successor m*q-1 contributes lambda(m*q-1)/m. For m >= 8 this is <= 1/4.
+    largest = PATH_SCALE // 4
+    for m in (2, 4, 6):
+        if plausible_prime(m*q-1):
+            rounded_up = (tail_weight(m*q-1, depth-1) + m-1) // m
+            largest = max(largest, rounded_up)
+    return PATH_SCALE + largest
+
+
+def path_upper(r, roots, forest, left, limit):
+    terminal = min(forest[r][1])
+    other = [t for t in roots if min(forest[t][1]) > terminal]
+    # Any further unseen child gives y+1 >= 2*r*(limit+1).
+    best_num, best_den = 2*PATH_SCALE, 2*r*(limit+1)
+    for count in range(len(other)+1):
+        for subset in combinations(other, count):
+            base = 2*r*prod(subset)
+            for d in divisors(left):
+                n = base*d
+                n <<= ((limit+1)//n).bit_length()
+                while 2*PATH_SCALE*best_den > best_num*n:
+                    if plausible_prime(n-1):
+                        weight = tail_weight(n-1)
+                        if weight*best_den > best_num*n:
+                            best_num, best_den = weight, n
+                        # Later candidates double n and lambda is at most two.
+                        break
+                    n *= 2
+    return F(PATH_SCALE*best_den, PATH_SCALE*best_den-best_num)
+
+
 @cache
 def binary_order_class(p):
     k=0
@@ -208,7 +251,7 @@ def binary_order_class(p):
 
 
 def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=False,
-        pay_three_order=0,extra_factor=F(1)):
+        pay_three_order=0,extra_factor=F(1),sharp=False):
     data=core_data(c)
     if data is None:
         return []
@@ -249,12 +292,12 @@ def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=
     previous=0
     for limit in limits:
         if not focused:
-            tree=profiles(c,limit)
+            tree=profiles(c,limit,capacity=capacity)
         new=[]
         next_records={}
         for prior in old:
             if focused:
-                tree=profiles(c,limit,previous,{x:records[x] for x in prior})
+                tree=profiles(c,limit,previous,{x:records[x] for x in prior},capacity=capacity)
             for roots,left,value in configurations(tree,prior,previous,capacity,forced,limit):
                 stop=None
                 if three_root_order:
@@ -267,7 +310,7 @@ def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=
                 if low>=2:
                     continue
                 def reaches_two(cap,omit,unknown):
-                    loss=missing_leaves(cap,limit)
+                    loss=missing_leaves(cap,limit,sharp)
                     if loss>=1:
                         return True
                     high=low*extra_factor*(1+F(1,2**amin))/(1-loss)
@@ -277,6 +320,8 @@ def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=
                     rough=prod(F(y+1,y-1) for r in live for y in (max(limit+1,2*r-1),))
                     if high*rough<2:
                         return False
+                    if sharp:
+                        return high*prod(path_upper(r,roots,tree,cap,limit) for r in live)>=2
                     parents=[parent_bound(r,roots,tree,cap,limit) for r in live]
                     return high*prod(F(y+1,y-1) for y in parents)>=2
                 if pay_three_order:

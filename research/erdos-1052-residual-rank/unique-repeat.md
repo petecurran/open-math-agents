@@ -10,6 +10,8 @@ This restricts the base for every binary exponent, every exponent of the repeate
 
 Write \(a=v_2(n)\), \(e=v_p(n)\), and \(B=2^a+1\). The unitary identity is the product of \(x+1\) over the exact prime-power components \(x\), equal to \(2n\). In particular, any ordinary odd prime dividing a component increment is supplied exactly once and occurs simply in \(n\). All solutions are even, since with odd \(n\) the 2-adic valuation of the product would force at most one prime-power component, which cannot itself give a solution.
 
+Earlier fixed-core work proves that a solitary repeated base above 65,537 would have to divide a particular Fermat number and have even exponent. The nine-base conclusion also excludes these possibilities, as well as 7 and 13. [Earlier fixed-core bounds, section 4](https://github.com/ubuwaits/open-math-agents/blob/3956165ebdbbe5920bf147a1d571025cce305579/notes/Erdos1052/Erd%C5%91s1052-core-bounds.txt)
+
 ## An interval bound uniform in the repeated exponent
 
 Suppose \(p>3\). If 3 divides \(n\), at most one increment can supply it. If that increment belongs to an ordinary prime \(s\), then \(s=2\bmod 3\), and all other ordinary primes besides 3 are 1 modulo 3. Remove 3, \(s\), and the ordinary descendants forced by \(s+1\). Repeated demands on any ordinary prime give a contradiction. Keep these removed components in the abundance product exactly. The prime \(s\) itself can be demanded by one remaining increment, unless it is already supplied by the binary seed. If 3 is absent, or is supplied by the binary or repeated component, no ordinary prime is 2 modulo 3. Remove 3 if present.

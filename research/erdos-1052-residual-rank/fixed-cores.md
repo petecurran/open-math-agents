@@ -4,7 +4,7 @@ Let \(c\) be the product of the exact odd prime-power components of \(n\) whose 
 
 $$n\in\{6,\ 60,\ 90,\ 87360,\ 146361946186458562560000\}.$$
 
-The theorem allows every binary exponent and arbitrarily many simple odd prime factors. It settles specific inputs of the event's fixed-core subproblem R2.H2. That subproblem quantifies over all odd powerful integers.
+The theorem allows every binary exponent and arbitrarily many simple odd prime factors. It independently checks specific inputs of the event's fixed-core subproblem R2.H2. @ubuwaits had already treated these values in a larger classification, including the difficult 243 and 625 cases. [Earlier computational proof, sections 2, 3 and 12](https://github.com/ubuwaits/open-math-agents/blob/3956165ebdbbe5920bf147a1d571025cce305579/notes/Erdos1052/Erd%C5%91s1052-core-bounds.txt) That subproblem quantifies over all odd powerful integers.
 
 The odd powerful integers through 625 are \(1,9,25,27,49,81,121,125,169,225,243,289,343,361,441,529,625\). The checker verifies this list by direct factorization. For \(c=1\), Graham's theorem gives 6, 60 and 87,360. The calculation below recovers 90 for \(c=9\), a case previously classified by DeBoer. At \(c=625\) the unique solution is Wall's fifth unitary perfect number with \(a=18\). Every remaining core has an empty solution set. [Graham's paper](https://www.mathstat.dal.ca/FQ/Scanned/27-4/graham.pdf) [DeBoer's paper in Pi Mu Epsilon Journal](https://www.pme-math.org/journal/issues/PMEJ.Vol.9.No.9.pdf) [Wall's paper](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/B1919CB85AE1D97A7BAD3842B6E2AFB4/S000843950006598Xa.pdf/the-fifth-unitary-perfect-number.pdf) [Exact replay](core_cases.py)
 

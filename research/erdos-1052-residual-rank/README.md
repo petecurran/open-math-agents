@@ -4,7 +4,9 @@ Let $n$ be a unitary perfect number, $a=v_2(n)$, and $T=n/[2^a(2^a+1)]$. The int
 
 The only solutions with at most **six distinct prime divisors** of $T$ are **6, 60, 90 and 87,360**. This covers every binary exponent. Any further solution must have at least seven distinct residual primes. The unrestricted finiteness problem remains open.
 
-Independently of the residual prime count, **all five known unitary perfect numbers are the complete list** when the product of the repeated odd prime-power components is at most **625**. This gives a finite set of completely resolved inputs to the event's fixed-core subproblem. [Fixed-core classification](fixed-cores.md)
+Independently of the residual prime count, **all five known unitary perfect numbers are the complete list** when the product of the repeated odd prime-power components is at most **625**. This independently verifies cases of @ubuwaits’s earlier fixed-core classification. [Fixed-core classification](fixed-cores.md)
+
+For the two cores $3^7$ and $3^7\cdot139^2$, equality of unitary abundancies forces 31 and an ordinary prime whose shift supplies it. [Exchange argument and Lean proof](block-exchanges.md)
 
 For twelve prescribed choices of repeated components, the finiteness argument also allows arbitrarily many further repeated primes whose reciprocals sum to at most $1/500$. Every solution in these families has binary exponent below 40. A second bound of 120 covers all prescribed cores through 625 when the additional reciprocal sum is at most $10^{-21}$. [Additional repeated primes](sparse-core-tail.md)
 
