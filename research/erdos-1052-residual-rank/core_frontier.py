@@ -208,7 +208,7 @@ def binary_order_class(p):
 
 
 def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=False,
-        pay_three_order=0):
+        pay_three_order=0,extra_factor=F(1)):
     data=core_data(c)
     if data is None:
         return []
@@ -270,7 +270,7 @@ def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=
                     loss=missing_leaves(cap,limit)
                     if loss>=1:
                         return True
-                    high=low*(1+F(1,2**amin))/(1-loss)
+                    high=low*extra_factor*(1+F(1,2**amin))/(1-loss)
                     live=[r for r in roots if r!=omit]
                     if unknown:
                         high*=F(limit+2,limit+1)
