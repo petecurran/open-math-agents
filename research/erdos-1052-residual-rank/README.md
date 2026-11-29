@@ -4,6 +4,8 @@ Let $n$ be a unitary perfect number, $a=v_2(n)$, and $T=n/[2^a(2^a+1)]$. The int
 
 The only solutions with at most **six distinct prime divisors** of $T$ are **6, 60, 90 and 87,360**. This covers every binary exponent. Any further solution must have at least seven distinct residual primes. The unrestricted finiteness problem remains open.
 
+Independently of the residual prime count, the same four solutions are the complete list when the product of the repeated odd prime-power components is below **243**. This gives a finite set of completely resolved inputs to the event's fixed-core subproblem. [Fixed-core classification](fixed-cores.md)
+
 The [even-exponent proof](even-rank-proof.txt) and [odd-exponent proof](odd-rank-proof.txt) first bound the size of the possible residual primes and the exponent $a$. They then enumerate the remaining prime-power components using exact rational arithmetic. The result is a written, computer-assisted proof. The event has issued no Lean verdict for this classification.
 
 A separate argument handles any number of prime factors. An odd prime is shared when it divides the increments of two distinct exact prime-power components of $n$, including the binary component. The only unitary perfect numbers with no shared odd prime are **6, 60 and 87,360**. The proof also gives restrictions when the shared primes have small reciprocal sum. [Proof and attribution to Graham](suppliers.md)
@@ -27,6 +29,7 @@ python3 odd_five_search.py
 python3 collision_check.py
 python3 rank_classify.py
 python3 even_six_finite.py
+python3 core_cases.py
 python3 forest_frontier.py
 python3 even_five_supplier.py
 ```
