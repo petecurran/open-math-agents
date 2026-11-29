@@ -6,6 +6,10 @@ The only solutions with at most **six distinct prime divisors** of $T$ are **6, 
 
 Independently of the residual prime count, **all five known unitary perfect numbers are the complete list** when the product of the repeated odd prime-power components is at most **625**. This independently verifies cases of @ubuwaits’s earlier fixed-core classification. [Fixed-core classification](fixed-cores.md)
 
+If the exponent of 2 is 4,096 modulo 8,192, every solution has at least six repeated odd prime bases, whose exact prime powers have product exceeding $5\cdot10^{70}$. [Proof and prime certificates](fermat-twelve.md)
+
+Two outstanding cases in the earlier census have empty solution sets, $3^7$ and $3^5\cdot181^2$. This completes the five-number classification through core 20,000. [All-exponent exclusions](core-2187.md)
+
 For the two cores $3^7$ and $3^7\cdot139^2$, equality of unitary abundancies forces 31 and an ordinary prime whose shift supplies it. [Exchange argument and Lean proof](block-exchanges.md)
 
 For twelve prescribed choices of repeated components, the finiteness argument also allows arbitrarily many further repeated primes whose reciprocals sum to at most $1/500$. Every solution in these families has binary exponent below 40. A second bound of 120 covers all prescribed cores through 625 when the additional reciprocal sum is at most $10^{-21}$. [Additional repeated primes](sparse-core-tail.md)
@@ -42,6 +46,8 @@ python3 collision_check.py
 python3 rank_classify.py
 python3 even_six_finite.py
 python3 core_cases.py
+python3 extended_cores.py
+python3 fermat_twelve.py
 python3 sparse_core_tail.py
 python3 unique_repeat.py
 python3 forest_frontier.py

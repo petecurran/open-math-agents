@@ -220,23 +220,39 @@ def tail_weight(q, depth=2):
 
 def path_upper(r, roots, forest, left, limit):
     terminal = min(forest[r][1])
-    other = [t for t in roots if min(forest[t][1]) > terminal]
-    # Any further unseen child gives y+1 >= 2*r*(limit+1).
+    other = tuple(sorted(t for t in roots if min(forest[t][1]) > terminal))
+    return extension_bound(r, other, left, limit)
+
+
+@lru_cache(maxsize=50000)
+def extension_bound(r, other, left, limit):
+    # Any parent with a further unseen child has y+1 >= 2*r*(limit+1).
     best_num, best_den = 2*PATH_SCALE, 2*r*(limit+1)
-    for count in range(len(other)+1):
-        for subset in combinations(other, count):
-            base = 2*r*prod(subset)
-            for d in divisors(left):
-                n = base*d
-                n <<= ((limit+1)//n).bit_length()
-                while 2*PATH_SCALE*best_den > best_num*n:
-                    if plausible_prime(n-1):
-                        weight = tail_weight(n-1)
-                        if weight*best_den > best_num*n:
-                            best_num, best_den = weight, n
-                        # Later candidates double n and lambda is at most two.
-                        break
-                    n *= 2
+    remaining_divisors = divisors(left)
+
+    def subsets(base, start):
+        nonlocal best_num, best_den
+        for d in remaining_divisors:
+            n = base*d
+            if 2*PATH_SCALE*best_den <= best_num*n:
+                break
+            n <<= ((limit+1)//n).bit_length()
+            while 2*PATH_SCALE*best_den > best_num*n:
+                if plausible_prime(n-1):
+                    weight = tail_weight(n-1)
+                    if weight*best_den > best_num*n:
+                        best_num, best_den = weight, n
+                    # Every later candidate doubles n and lambda is at most two.
+                    break
+                n *= 2
+        for j in range(start, len(other)):
+            new_base = base*other[j]
+            # Each extension has denominator at least its base, and lambda <= 2.
+            if 2*PATH_SCALE*best_den <= best_num*new_base:
+                break
+            subsets(new_base, j+1)
+
+    subsets(2*r, 0)
     return F(PATH_SCALE*best_den, PATH_SCALE*best_den-best_num)
 
 

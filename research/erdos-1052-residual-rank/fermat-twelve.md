@@ -1,0 +1,19 @@
+# A lower bound on the odd powerful part at binary height twelve
+
+Let \(n\) be unitary perfect and write \(a=v_2(n)\). If \(a\equiv4096\pmod{8192}\), the odd powerful part of \(n\) has **at least six distinct prime bases** and is **larger than \(5\cdot10^{70}\)**. Here the odd powerful part is the product of the exact odd prime powers of exponent at least two. The result allows arbitrary exponents on those primes, including 3 and 5. [Integer and primality certificates](fermat_twelve.py)
+
+The seed \(2^a+1\) is divisible by \(F_{12}=2^{4096}+1\) because \(a/4096\) is odd. Use its six published prime divisors 114,689, 26,017,793, 63,766,529, 190,274,191,361, 1,256,132,134,125,569, and 568630647535356955169033410940867804839360742060818433. The event used the same six divisors and their complementary factor in earlier residue-class arguments, including @AlfredMelson’s seven blocks and the count at specified large repeated primes. [Event's earlier factor blocks](https://github.com/lefttosolve2/open-math-agents/pull/48008) [Earlier restricted cardinality bound](https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H3.R2.lean#L827-L856) [Fermat factor records](https://www.fermatsearch.org/factors/faclist.php)
+
+Every odd prime dividing the seed divides \(n\). If a demanded prime \(q\) occurs simply, its shift \(q+1\) supplies all of its odd prime factors with multiplicity. Two different shifts supplying the same odd prime, or one shift supplying its square, force that prime to be repeated. These facts follow by taking odd-prime valuations of the unitary divisor-sum identity.
+
+For the six-base conclusion the checker gives two descending paths from each seed divisor. Each edge \(q\to r\) means \(r\mid q+1\). The paths have the same endpoint. Either the two final parents are different or their common shift contains the square of the endpoint. If every vertex in their union were simple, the endpoint would therefore have exponent at least two. The six unions of vertices are pairwise disjoint. Each union supplies one distinct repeated base. For example the first pair goes from 114,689 directly to 3, and from 114,689 through 3,823 and 239 to 3. The final demands come from 114,689 and 239.
+
+For the size bound take the union of the six complete descending prime graphs. It has 66 distinct odd vertices. Process them in decreasing order, initially demanding one copy of each seed divisor. The demand at any vertex is a lower bound on its exponent in \(n\). At demand zero, ignore the vertex. At demand one, a simple vertex passes the complete odd factorization of its shift onward, while a repeated vertex charges its square against the core and stops. At demand at least two, charge its entire demanded prime power against the core and stop. All shift factors are smaller, so later decisions never increase a processed demand. Every actual solution determines a branch whose charged product divides its odd powerful part. Any additional increments and any powers above the charged amounts can only increase the true lower bound along that branch.
+
+Minimizing the charged product over all branches gives
+
+\[
+50960823354588263524442762896776041821426264535395091199879476806640625.
+\]
+
+One minimizing assignment in this relaxation charges \(3^{35}5^{12}7^5 11^8 13^7 17^4 19^4 29^2 31^2 163^2 281^2\). The implementation charges each additional demand as soon as it becomes compulsory. This permits pruning a branch when its running product already exceeds or equals the best complete value. Starting with all six seed divisors declared repeated gives the initial upper bound for the minimization. Run `python3 fermat_twelve.py` with assertions enabled. It verifies every path, primality proof and factorization using the archived integers. [Replay](fermat_twelve.py) [Primality verifier](certified_factors.py)
