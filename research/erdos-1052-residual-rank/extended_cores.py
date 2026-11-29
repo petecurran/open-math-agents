@@ -36,7 +36,7 @@ def verify_old_range():
 
 
 def verify_core(c):
-    assert c in (2187, 7960923)
+    assert c in (2187, 264627, 7960923)
     tables = seeds() | seeds(True)
     assert not any(fixed_seed(a, tables[a], c) for a in range(1, 100))
     print(c, 'no solutions below binary exponent 100', flush=True)
@@ -50,7 +50,7 @@ def verify_core(c):
 if __name__ == '__main__':
     if not sys.argv[1:]:
         verify_old_range()
-        for core in (2187, 7960923):
+        for core in (2187, 264627, 7960923):
             verify_core(core)
     elif sys.argv[1:] == ['baseline']:
         verify_old_range()

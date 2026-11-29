@@ -8,7 +8,7 @@ Independently of the residual prime count, **all five known unitary perfect numb
 
 If the exponent of 2 is 4,096 modulo 8,192, every solution has at least six repeated odd prime bases, whose exact prime powers have product exceeding $5\cdot10^{70}$. [Proof and prime certificates](fermat-twelve.md)
 
-Two outstanding cases in the earlier census have empty solution sets, $3^7$ and $3^5\cdot181^2$. This completes the five-number classification through core 20,000. [All-exponent exclusions](core-2187.md)
+Three outstanding cases in the earlier census have empty solution sets, $3^7$, $3^7\cdot11^2$, and $3^5\cdot181^2$. This completes the five-number classification through core 20,000. [All-exponent exclusions](core-2187.md)
 
 For the two cores $3^7$ and $3^7\cdot139^2$, equality of unitary abundancies forces 31 and an ordinary prime whose shift supplies it. [Exchange argument and Lean proof](block-exchanges.md)
 
