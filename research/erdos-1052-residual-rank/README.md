@@ -10,6 +10,8 @@ For twelve prescribed choices of repeated components, the finiteness argument al
 
 The [even-exponent proof](even-rank-proof.txt) and [odd-exponent proof](odd-rank-proof.txt) first bound the size of the possible residual primes and the exponent $a$. They then enumerate the remaining prime-power components using exact rational arithmetic. The result is a written, computer-assisted proof. The event has issued no Lean verdict for this classification.
 
+If exactly one odd prime is repeated, its base belongs to **3, 5, 7, 11, 13, 17, 19, 23, 41, 53 or 257**. All prime-power exponents are unrestricted. In the event’s 17-and-11 case, seven further specific small primes are compulsory besides 3 and 11. [Single repeated prime proof and replay](unique-repeat.md)
+
 A separate argument handles any number of prime factors. An odd prime is shared when it divides the increments of two distinct exact prime-power components of $n$, including the binary component. The only unitary perfect numbers with no shared odd prime are **6, 60 and 87,360**. The proof also gives restrictions when the shared primes have small reciprocal sum. [Proof and attribution to Graham](suppliers.md)
 
 For every other unitary perfect number the sum of the reciprocals of its shared odd primes exceeds $10^{-11}$. The calculation covers every binary exponent and allows arbitrarily many prime factors. [Proof and finite forest enumeration](shared-prime-bound.md)
@@ -35,6 +37,7 @@ python3 rank_classify.py
 python3 even_six_finite.py
 python3 core_cases.py
 python3 sparse_core_tail.py
+python3 unique_repeat.py
 python3 forest_frontier.py
 python3 even_five_supplier.py
 ```
