@@ -12,6 +12,8 @@ Three outstanding cases in the earlier census have empty solution sets, $3^7$, $
 
 At each of those three prescribed cores, allowing arbitrarily many other repeated primes with reciprocal sum at most $2^{-110}$ forces $16384\mid a$. At least one extra repeated prime divides the Fermat number indexed by $v_2(a)$ and has even exponent in the unitary perfect number. [Proof and modular checks](three-core-stability.md)
 
+For arbitrary cores, prime factors shared by an even exponent and its binary increment obey a joint multiplicity bound. At an odd exponent the prime factors in residue class two modulo three give an exponential lower bound for the repeated odd core. For core $3^{11}$ at most two factors of an odd exponent, counting multiplicity, can be 3 or primes above $2^{54}$ congruent to two modulo three. [Number-theoretic argument, Lean proof and interval replay](seed-prime-lifting.md)
+
 For the two cores $3^7$ and $3^7\cdot139^2$, equality of unitary abundancies forces 31 and an ordinary prime whose shift supplies it. [Exchange argument and Lean proof](block-exchanges.md)
 
 For twelve prescribed choices of repeated components, the finiteness argument also allows arbitrarily many further repeated primes whose reciprocals sum to at most $1/500$. Every solution in these families has binary exponent below 40. A second bound of 120 covers all prescribed cores through 625 when the additional reciprocal sum is at most $10^{-21}$. [Additional repeated primes](sparse-core-tail.md)
@@ -50,6 +52,7 @@ python3 even_six_finite.py
 python3 core_cases.py
 python3 extended_cores.py
 python3 three_core_stability.py
+python3 ternary_eleven.py
 python3 fermat_twelve.py
 python3 sparse_core_tail.py
 python3 unique_repeat.py
