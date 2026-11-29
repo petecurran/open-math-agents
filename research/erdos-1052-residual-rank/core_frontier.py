@@ -1,7 +1,7 @@
 """Enumerate the possible simple-component forests for one fixed powerful core."""
 from collections import Counter, defaultdict
 from fractions import Fraction as F
-from functools import cache
+from functools import cache, lru_cache
 from heapq import heappop, heappush
 from itertools import combinations
 from math import isqrt, prod
@@ -28,6 +28,23 @@ def trial_primes(limit):
 
 @cache
 def prime(x):
+    if x>10**11:
+        # Sorenson and Webster (2017) give the exact first simultaneous
+        # strong pseudoprime to these twelve bases.
+        assert x<318665857834031151167461
+        d=odd(x-1)
+        s=((x-1)//d).bit_length()-1
+        for base in (2,3,5,7,11,13,17,19,23,29,31,37):
+            w=pow(base,d,x)
+            if w in (1,x-1):
+                continue
+            for _ in range(s-1):
+                w=w*w%x
+                if w==x-1:
+                    break
+            else:
+                return False
+        return True
     if pow(2,x-1,x)!=1:
         return False
     for p in trial_primes(2**x.bit_length()):
@@ -156,7 +173,7 @@ def configurations(forest,old,previous,budget,forbidden,limit):
     yield from required(set(old),[],set(),budget,F(1))
 
 
-@cache
+@lru_cache(maxsize=250000)
 def plausible_prime(x):
     return pow(2,x-1,x)==1 and pow(3,x-1,x) in (0,1)
 
@@ -190,7 +207,8 @@ def binary_order_class(p):
     return k
 
 
-def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=False):
+def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=False,
+        pay_three_order=0):
     data=core_data(c)
     if data is None:
         return []
@@ -222,6 +240,10 @@ def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=
         if not isinstance(z,int) or origins[z]!='seed' or binary_order_class(z)<three_root_order:
             return []
         three_root_order=0
+    if pay_three_order:
+        assert c%3==0 and not three_root_order
+        if any(p%3==2 and binary_order_class(p)>=pay_three_order for p in seed_roots):
+            pay_three_order=0
     old=[()]
     records={}
     previous=0
@@ -244,20 +266,26 @@ def run(c,limits,amin=40,seed_roots=(),seed_debits=1,three_root_order=0,focused=
                 low=core_abundance*value
                 if low>=2:
                     continue
-                loss=missing_leaves(left,limit)
-                if loss>=1:
-                    new.append(roots)
-                    next_records.update((x,tree[x]) for x in roots)
-                    continue
-                high=low*(1+F(1,2**amin))/(1-loss)
-                live=[r for r in roots if r!=stop]
-                if stop==3:
-                    high*=F(limit+2,limit+1)
-                rough=prod(F(y+1,y-1) for r in live for y in (max(limit+1,2*r-1),))
-                if high*rough<2:
-                    continue
-                parents=[parent_bound(r,roots,tree,left,limit) for r in live]
-                if high*prod(F(y+1,y-1) for y in parents)>=2:
+                def reaches_two(cap,omit,unknown):
+                    loss=missing_leaves(cap,limit)
+                    if loss>=1:
+                        return True
+                    high=low*(1+F(1,2**amin))/(1-loss)
+                    live=[r for r in roots if r!=omit]
+                    if unknown:
+                        high*=F(limit+2,limit+1)
+                    rough=prod(F(y+1,y-1) for r in live for y in (max(limit+1,2*r-1),))
+                    if high*rough<2:
+                        return False
+                    parents=[parent_bound(r,roots,tree,cap,limit) for r in live]
+                    return high*prod(F(y+1,y-1) for y in parents)>=2
+                if pay_three_order:
+                    eligible=(r for r in roots if r%3==2 and binary_order_class(r)>=pay_three_order)
+                    keep=(left%3==0 and reaches_two(left//3,None,True)) or any(
+                        reaches_two(left,r,False) for r in eligible)
+                else:
+                    keep=reaches_two(left,stop,stop==3)
+                if keep:
                     new.append(roots)
                     next_records.update((x,tree[x]) for x in roots)
         print(c,limit,len(new),new[:3],flush=True)
