@@ -15,6 +15,7 @@ from variable_core import configurations, omitted, parent_bound, prime, profiles
 
 LIMITS = [23, 63, 127, 511] + [2000 * 4 ** i for i in range(32)]
 STEPS = [23, 63, 127, 511]
+TAIL = F(10 ** 35, 10 ** 35 - 4)
 LARGE = {4: [65537], 9: [2424833], 10: [45592577], 11: [974849],
          12: [114689, 26017793, 63766529], 18: [13631489],
          19: [70525124609], 23: [167772161]}
@@ -67,7 +68,7 @@ def forest(s, limits, p, a, e, paid=False):
     # Keep routine output compact. Failures retain the identifying arguments.
     log = StringIO()
     with redirect_stdout(log):
-        roots = run(s, limits, repeat=p, amin=a, emin=e, supplier_paid=paid)
+        roots = run(s, limits, repeat=p, amin=a, emin=e, supplier_paid=paid, extra_factor=TAIL)
     return roots
 
 
@@ -113,7 +114,7 @@ def supplier_ceiling(p, start=97, a=40):
     for roots, _, value in configurations(tree, (), 0, 1, set(), cutoff):
         paths = [parent_bound(r, roots, tree, 1, cutoff, p) for r in roots]
         high = value * fixed / (1 - omitted(1, cutoff, p))
-        assert high * correction * prod(F(x + 1, x - 1) for x in paths) < 2
+        assert high * correction * TAIL * prod(F(x + 1, x - 1) for x in paths) < 2
 
 
 def check_medium():
@@ -183,6 +184,21 @@ def check_small_exponents():
     assert not small_seed_excludes(18, 5, tables[18])
 
 
+def check_extra_fermat_supplier():
+    # No supplier 11 when the fixed base is outside the eleven and the other
+    # repeated primes together have reciprocal mass at most 10^-35.
+    for p in range(19, 1000, 2):
+        if prime(p) and p not in {19, 23, 41, 53, 257}:
+            empty(11, STEPS, p, 40, 2)
+    least = 1000
+    cutoff = [23, 63, 127, 251]
+    correction = (1 + F(1, least ** 2)) / (1 - F(24, 11 * (least - 1)))
+    with redirect_stdout(StringIO()):
+        assert not run(11, cutoff, repeat=None, amin=10, extra_factor=TAIL * correction)
+    assert F(1, 10**11 + 1) + F(1, 10**35) < F(1, 10**11)
+    assert F(1, 1009) + F(1, 10**35) < F(1, 1000)
+
+
 def check_seventeen():
     supplier_ceiling(17, start=71, a=6)
     for s in (0, 1, 23, 29, 41, 47, 53, 59):
@@ -201,5 +217,6 @@ if __name__ == '__main__':
     check_large()
     check_medium()
     check_small_exponents()
+    check_extra_fermat_supplier()
     check_seventeen()
     print('Verified the unique-base bound, the eleven-base list for all a, and the 17-and-11 implications.')

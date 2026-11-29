@@ -114,7 +114,7 @@ def parent_bound(r, roots, forest, cap, limit, repeat=17):
     return best
 
 
-def run(supplier, limits, amin=80, emin=32, repeat=17, supplier_paid=False):
+def run(supplier, limits, amin=80, emin=32, repeat=17, supplier_paid=False, extra_factor=F(1)):
     # A positive supplier is a fixed simple prime whose shift supplies 3.
     # 1 means the binary component supplies 3. 0 means 3 is absent.
     fixed = {3} if supplier else set()
@@ -136,8 +136,8 @@ def run(supplier, limits, amin=80, emin=32, repeat=17, supplier_paid=False):
                 return []
             todo.append(p)
     lower = prod(F(p + 1, p) for p in fixed)
-    gap = 1 + F(1, repeat ** emin)
-    top_factor = gap * (1 + F(1, 2 ** amin))
+    gap = 1 + F(1, repeat ** emin) if repeat else F(1)
+    top_factor = gap * (1 + F(1, 2 ** amin)) * extra_factor
     old = [()]
     records = {}
     previous = 0

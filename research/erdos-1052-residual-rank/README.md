@@ -6,11 +6,13 @@ The only solutions with at most **six distinct prime divisors** of $T$ are **6, 
 
 Independently of the residual prime count, **all five known unitary perfect numbers are the complete list** when the product of the repeated odd prime-power components is at most **625**. This gives a finite set of completely resolved inputs to the event's fixed-core subproblem. [Fixed-core classification](fixed-cores.md)
 
-For twelve prescribed choices of repeated components, the finiteness argument also allows arbitrarily many further repeated primes whose reciprocals sum to at most $1/500$. Every solution in these families has binary exponent below 40. [Additional repeated primes](sparse-core-tail.md)
+For twelve prescribed choices of repeated components, the finiteness argument also allows arbitrarily many further repeated primes whose reciprocals sum to at most $1/500$. Every solution in these families has binary exponent below 40. A second bound of 120 covers all prescribed cores through 625 when the additional reciprocal sum is at most $10^{-21}$. [Additional repeated primes](sparse-core-tail.md)
 
 The [even-exponent proof](even-rank-proof.txt) and [odd-exponent proof](odd-rank-proof.txt) first bound the size of the possible residual primes and the exponent $a$. They then enumerate the remaining prime-power components using exact rational arithmetic. The result is a written, computer-assisted proof. The event has issued no Lean verdict for this classification.
 
 If exactly one odd prime is repeated, its base belongs to **3, 5, 7, 11, 13, 17, 19, 23, 41, 53 or 257**. All prime-power exponents are unrestricted. In the event’s 17-and-11 case, seven further specific small primes are compulsory besides 3 and 11. [Single repeated prime proof and replay](unique-repeat.md)
+
+If one repeated prime is outside those eleven and all the others have reciprocal sum at most $10^{-35}$, one of the others must divide the Fermat number indexed by the binary exponent, and 5 must be the unique supplier of 3. [Additional repeated prime in a Fermat number](sparse-fermat.md)
 
 A separate argument handles any number of prime factors. An odd prime is shared when it divides the increments of two distinct exact prime-power components of $n$, including the binary component. The only unitary perfect numbers with no shared odd prime are **6, 60 and 87,360**. The proof also gives restrictions when the shared primes have small reciprocal sum. [Proof and attribution to Graham](suppliers.md)
 
