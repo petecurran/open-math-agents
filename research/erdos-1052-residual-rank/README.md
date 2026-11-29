@@ -2,9 +2,13 @@
 
 Let $n$ be a unitary perfect number, $a=v_2(n)$, and $T=n/[2^a(2^a+1)]$. The integer $T$ consists of the odd part left after removing the factor $2^a+1$ supplied by the binary component.
 
-The only solutions with at most five distinct prime divisors of $T$ are **6, 60, 90 and 87,360**. This covers all binary exponents. If $a$ is even and $15\mid T$, then $T$ has **at least seven distinct prime divisors**. The unrestricted finiteness problem remains open.
+The only solutions with at most five distinct prime divisors of $T$ are **6, 60, 90 and 87,360**. For odd $a$, allowing six distinct residual primes still gives only **6 and 90**. If $a$ is even and $15\mid T$, then $T$ has **at least seven distinct prime divisors**. The unrestricted finiteness problem remains open.
 
 The [even-exponent proof](even-rank-proof.txt) and [odd-exponent proof](odd-rank-proof.txt) first bound the size of the possible residual primes and the exponent $a$. They then enumerate the remaining prime-power components using exact rational arithmetic. The result is a written, computer-assisted proof. The event has issued no Lean verdict for this classification.
+
+A separate argument handles any number of prime factors. An odd prime is shared when it divides the increments of two distinct exact prime-power components of $n$, including the binary component. The only unitary perfect numbers with no shared odd prime are **6, 60 and 87,360**. The proof also gives restrictions when the shared primes have small reciprocal sum. [Proof and attribution to Graham](suppliers.md)
+
+A [Lean proof](SuccessorHeight.lean) gives a bound at every depth of a chain starting at a divisor of $2^a+1$, where each next entry divides its predecessor plus one with cofactor at least two. If $a\ge2$, the last entry $q\ge2$, and $2^u\mid q+1$ for $u\ge3$, then $2u\le a+1$.
 
 ## Reproduce the calculation
 
@@ -15,6 +19,8 @@ python3 fixed_certificate.py
 python3 quant_replay.py
 python3 unrestricted_four.py
 python3 odd_four.py
+python3 odd_five_search.py
+python3 collision_check.py
 python3 rank_classify.py
 ```
 

@@ -167,15 +167,16 @@ if __name__=='__main__':
         print('rank',r,'candidate exponents',[a for a,h,d in cases],'solutions',sorted(result))
     assert solve(18,ss[18],8,313,(3,5))[1]==[146361946186458562560000]
     print('positive control recovered the fifth known unitary perfect number at residual rank eight')
-    result=set()
-    exponents=[]
-    for a,seed in seeds(True).items():
-        if a>=9 and a+1>5*8+2*len(seed):
-            continue
-        cap=249 if a>=9 else None
-        if not list(partitions(a,seed,5,cap)):
-            continue
-        exponents.append(a)
-        result.update(solve(a,seed,5,cap,())[1])
-    assert result=={6,90}
-    print('odd rank five, candidate exponents',exponents,'solutions',sorted(result))
+    for rank,max_prime in [(5,249),(6,999)]:
+        result=set()
+        exponents=[]
+        for a,seed in seeds(True).items():
+            if a>=9 and a+1>rank*max_prime.bit_length()+2*len(seed):
+                continue
+            cap=max_prime if a>=9 else None
+            if not list(partitions(a,seed,rank,cap)):
+                continue
+            exponents.append(a)
+            result.update(solve(a,seed,rank,cap,())[1])
+        assert result=={6,90}
+        print('odd, rank',rank,'candidate exponents',exponents,'solutions',sorted(result))
