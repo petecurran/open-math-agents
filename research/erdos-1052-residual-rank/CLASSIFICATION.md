@@ -6,6 +6,8 @@ The only solutions with at most **six distinct prime divisors** of $T$ are **6, 
 
 The only solutions in which all but one odd prime can have their orders of 2 dividing twice a common prime power are **6, 60 and 90**. The exceptional prime is arbitrary and the prime power can be arbitrarily large. For 87,360 two exceptions are necessary and sufficient when the common prime power is a power of two. [Proof and exact arithmetic checks](one-exception-period.md)
 
+Allowing **two** exceptional odd primes gives exactly **6, 60, 90 and 87,360**. The last number occurs precisely when the prime power is a power of 2 or 3, with a sufficiently large exponent. [Two-exception classification](two-exception-period.md)
+
 Independently of the residual prime count, **all five known unitary perfect numbers are the complete list** when the product of the repeated odd prime-power components is at most **625**. This independently verifies cases of @ubuwaits’s earlier fixed-core classification. [Fixed-core classification](fixed-cores.md)
 
 If the exponent of 2 is 4,096 modulo 8,192, every solution has at least six repeated odd prime bases, whose exact prime powers have product exceeding $5\cdot10^{70}$. [Proof and prime certificates](fermat-twelve.md)

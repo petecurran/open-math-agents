@@ -6,6 +6,9 @@ from math import gcd, isqrt, prod
 
 PERIOD_CUTOFF = 4096
 PRIME_CUTOFF = 2 ** 17
+TWO_BOUND = Fraction(1712810, 10**6)
+THREE_BOUND = Fraction(1650573, 10**6)
+OTHER_BOUND = Fraction(32, 21)
 
 
 def sieve(limit):
@@ -50,10 +53,12 @@ def check():
         bound = mass / (1-lost)
         limit = {2: Fraction(12, 7), 3: Fraction(119, 72)}.get(b, Fraction(8, 5))
         assert bound < limit
+        assert bound < {2: TWO_BOUND, 3: THREE_BOUND}.get(b, OTHER_BOUND)
         print(b, d, head, f"upper < {limit}", flush=True)
     large_tail = Fraction(1,31) + Fraction(5*32,2*31**2)
     assert large_tail == Fraction(111,961)
     assert Fraction(4,3)/(1-large_tail) < Fraction(8,5)
+    assert Fraction(4,3)/(1-large_tail) < OTHER_BOUND
     assert Fraction(8,5)*Fraction(6,5) < Fraction(64,33)
     assert Fraction(12,7)*Fraction(12,11) < Fraction(64,33)
     assert Fraction(12,7)*Fraction(8,7) < Fraction(128,65)
@@ -65,5 +70,33 @@ def check():
     print("All eleven finite heads, the infinite tail constants, and the three seed exclusions passed.")
 
 
+def two_exceptions():
+    def f(x):
+        return Fraction(x+1, x)
+
+    at_five, at_six, at_eight = (Fraction(2**(a+1), 2**a+1) for a in (5, 6, 8))
+    # The two smallest possible exceptional bases give the largest factors.
+    for bound, first, second in [(TWO_BOUND, 7, 11), (THREE_BOUND, 5, 11), (OTHER_BOUND, 5, 7)]:
+        assert bound * f(9)/f(3) * f(first)*f(second) < at_five
+    assert TWO_BOUND * f(25)/f(5) * f(7)*f(11) < at_five
+    assert THREE_BOUND * f(11)*f(13) < at_five
+    assert OTHER_BOUND * f(7)*f(11) < at_five
+    compulsory_even = (17, 257, 641, 65537)
+    for q in compulsory_even:
+        assert q % 3 == 2 and pow(2, 4096, q) == 1
+    reduced = TWO_BOUND * prod(f(q*q)/f(q) for q in compulsory_even)
+    assert reduced * f(7)*f(19) < at_six
+    assert reduced * f(7)*f(13) < at_eight
+    assert THREE_BOUND * f(5)*f(200) < at_eight
+    assert THREE_BOUND * f(5)*f(13)*f(49)/f(7) < at_six
+    assert THREE_BOUND * f(5)*f(169)*f(361)/f(19) < at_six
+    assert OTHER_BOUND * f(5)*f(13) == at_six
+    assert pow(2, 18, 19) == 1 and 2**8+1 == 257
+    assert all(257 % r for r in range(2, isqrt(257)+1))
+    assert f(3)*f(5)*f(7)*f(13) == at_six and 2**6*3*5*7*13 == 87360
+    print("All two-exception bounds and the equality at 87360 passed.")
+
+
 if __name__ == "__main__":
     check()
+    two_exceptions()
