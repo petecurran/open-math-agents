@@ -28,6 +28,8 @@ The remaining graph is empty. The team's earlier notes identify obstructions to 
 
 There are nine distinct periodic words after identifying rotations and repeated copies of a shorter word. The verifier matches each one, letter for letter, against the catalog read in the increasing direction. Lean independently verifies that the specified number of repetitions of each word forces a zero at its assigned prime. The enumeration that produces these nine words has been replayed in two implementations and still awaits its Lean certificate. [Exact word catalog](prime-chain-periods-forward.json) [Kernel-checked word obstructions](PrimeChainPeriods.lean)
 
+The event reduction splits the formal argument into H1, that every admissible infinite path contains a prohibited block, and H2, that each such block hits zero modulo its listed prime. The pinned event checker accepted the reduction under the standard axioms. It also accepted the companion H2 proof locally against that reduction, with only propositional extensionality and quotient soundness. The companion can be submitted upstream once the prerequisite reduction has merged. [Event PR 150294](https://github.com/lefttosolve2/open-math-agents/pull/150294) [Reduction](PrimeChainEventReduction.lean) [Companion H2 proof](PrimeChainEventPeriods.lean)
+
 ## Consequences for varying exponents
 
 The same computation for 32 and 512 excludes every directed cycle modulo 20,496,326,086,283,047, using the primes from 7 through 47 inclusive. It gives a uniform bound of 20,496,326,086,283,094 edges. At 41 the residue graph had 326,764 deterministic cyclic components. The word in every one of those components fails modulo 43. The verifier tests rotations of a repeated word only once.
