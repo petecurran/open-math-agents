@@ -11,10 +11,10 @@ HEIGHTS = (17, 26, 36, 47, 60, 76, 93, 110, 126, 140)
 UNRESOLVED_POWERS = {2, 3, 5, 7, 9, 13}
 
 
-def closes(binary, d, paths=(), cap_d=None, heights=HEIGHTS):
+def closes(binary, d, paths=(), cap_d=None, heights=HEIGHTS, absent=()):
     # In the unbounded-exponent case both the seed and 3^B exceed the cutoff.
     for height in heights:
-        rows, lower, upper = forest(d, paths, height)
+        rows, lower, upper = forest(d, paths, height, absent=absent)
         budget = sum(row[4] for row in rows)
         assert budget < 2**30
         assert sum(row[3] for row in rows) + max(0, upper) < 2**126
