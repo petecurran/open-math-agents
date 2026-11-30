@@ -21,7 +21,7 @@ Integer read_integer() {
 }
 
 struct Node {
-    int parent, base;
+    int parent, base, cost = 0;
     Integer lo, hi, child_max = 0, later_max = 0, subtree = 0;
 };
 
@@ -31,31 +31,35 @@ struct Forest {
     Integer goal_lo, goal_hi;
     uint64_t visits = 0;
 
-    bool feasible(int i, Integer lo, Integer hi, Integer potential) {
+    bool feasible(int i, Integer lo, Integer hi, Integer potential, int remaining) {
         ++visits;
         if (lo > goal_hi || hi + potential < goal_lo) return false;
         if (i == static_cast<int>(nodes.size())) return true;
         const Node &v = nodes[i];
         const int p = v.parent;
         if (p >= 0 && (!selected[p] || occupied[p]))
-            return feasible(i + 1, lo, hi, potential);
+            return feasible(i + 1, lo, hi, potential, remaining);
         const Integer group = p < 0 ? v.subtree : std::max(v.subtree, v.later_max);
         const Integer after_skip = potential - group + (p < 0 ? 0 : v.later_max);
-        if (feasible(i + 1, lo, hi, after_skip)) return true;
-        if (used[v.base]) return false;
+        if (feasible(i + 1, lo, hi, after_skip, remaining)) return true;
+        if (used[v.base] || v.cost > remaining) return false;
         selected[i] = used[v.base] = true;
         if (p >= 0) occupied[p] = true;
         bool found = feasible(i + 1, lo + v.lo, hi + v.hi,
-                              potential - group + v.child_max);
+                              potential - group + v.child_max, remaining - v.cost);
         if (p >= 0) occupied[p] = false;
         used[v.base] = selected[i] = false;
         return found;
     }
 };
 
-int main() {
+int main(int argc, char **argv) {
+    bool budgeted = argc == 2 && std::string(argv[1]) == "--budget";
+    if (argc != 1 && !budgeted) return 2;
     int count;
     if (!(std::cin >> count) || count < 1 || count > 15000) return 2;
+    int budget = 0;
+    if (budgeted && (!(std::cin >> budget) || budget < 0)) return 2;
     Forest f;
     f.nodes.resize(count);
     f.selected.resize(count); f.occupied.resize(count); f.used.resize(count);
@@ -63,6 +67,7 @@ int main() {
         Node &v = f.nodes[i];
         std::cin >> v.parent >> v.base;
         v.lo = read_integer(); v.hi = read_integer();
+        if (budgeted && (!(std::cin >> v.cost) || v.cost < 1)) return 2;
         if (v.parent < -1 || v.parent >= i || v.base < 0 || v.base >= count || v.hi < v.lo)
             throw std::runtime_error("invalid graph");
     }
@@ -78,7 +83,7 @@ int main() {
             p.child_max = std::max(p.child_max, v.subtree);
         }
     }
-    bool found = f.feasible(0, 0, 0, total);
+    bool found = f.feasible(0, 0, 0, total, budget);
     std::cout << (found ? "unresolved" : "excluded") << " nodes=" << count
               << " visits=" << f.visits << '\n';
     return found ? 1 : 0;

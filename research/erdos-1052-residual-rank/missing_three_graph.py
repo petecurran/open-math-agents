@@ -69,7 +69,7 @@ def log_bounds(q):
         term /= q
 
 
-def graph(h):
+def graph(h, include_cost=False):
     limit = 2**h
     todo, parent, base = [1, 3], {}, {}
     while todo:
@@ -86,7 +86,13 @@ def graph(h):
     ordered = sorted(parent)
     indices = {x: i for i, x in enumerate(ordered)}
     groups = {p: i for i, p in enumerate(sorted(set(base.values())))}
-    return [(indices.get(parent[q], -1), groups[base[q]], *log_bounds(q)) for q in ordered]
+    result = []
+    for q in ordered:
+        row = (indices.get(parent[q], -1), groups[base[q]], *log_bounds(q))
+        if include_cost:
+            row += (((q + 1) & -(q + 1)).bit_length() - 1,)
+        result.append(row)
+    return result
 
 
 def check(binary, h, loss_bits):
