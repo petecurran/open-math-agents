@@ -30,22 +30,24 @@ def full_factors(n):
 
 
 class PrimePowers:
-    def __init__(self, limit):
+    def __init__(self, limit, minimum=1):
         self.limit=limit
-        spf=array('I',range(limit+2))
-        for p in range(2,isqrt(limit+1)+1):
+        max_base=limit if minimum==1 else isqrt(limit)
+        sieve_end=max(10000,max_base+1)
+        spf=array('I',range(sieve_end+1))
+        for p in range(2,isqrt(sieve_end)+1):
             if spf[p]!=p:
                 continue
-            for j in range(p*p,limit+2,p):
+            for j in range(p*p,sieve_end+1,p):
                 if spf[j]==j:
                     spf[j]=p
         self.spf=spf
         rows=[]
-        for p in range(3,limit+1,2):
+        for p in range(3,max_base+1,2):
             if spf[p]!=p:
                 continue
-            e=1
-            q=p
+            e=minimum
+            q=p**e
             while q<=limit:
                 rows.append((q,p,e))
                 e+=1
@@ -55,7 +57,7 @@ class PrimePowers:
 
     @cache
     def factors(self,n):
-        if n>self.limit+1:
+        if n>=len(self.spf):
             return full_factors(n)
         fs=[]
         while n>1:
@@ -145,12 +147,18 @@ def search(a,table,initial,minimum):
         maxq=2*den*remaining//gap
         if least>maxq:
             return
+        exhausted=prod(p for p,e in fixed.items() if demand[p]==e)
+
+        def least_required(p,start):
+            q=p**max(minimum,demand[p])
+            while q<start or gcd(q+1,exhausted)>1:
+                q*=p
+            return q
+
         # Lack of enough reciprocal contribution excludes all possible completions.
         allowance=slots*((10**24+least-1)//least)
         for p in required:
-            q=p**max(minimum,demand[p])
-            while q<least:
-                q*=p
+            q=least_required(p,least)
             allowance+=(10**24+q-1)//q
         if 2*den*allowance<gap*10**24:
             return
@@ -174,14 +182,14 @@ def search(a,table,initial,minimum):
             nd.update(dict(factors))
             visit(fixed|{p:e},nd,num*(q+1),den*q,q+1)
 
-        if slots>0:
+        if slots>1:
             end=bisect_right(table.values,maxq)
             for i in range(bisect_left(table.values,least),end):
                 q,p,e=table.rows[i]
-                if p not in fixed and e>=max(minimum,demand[p]):
+                if p not in fixed and e>=max(minimum,demand[p]) and gcd(q+1,exhausted)==1:
                     descend(q,p,e,table.factors(q+1))
         # If slots vanish all remaining bases are known, including those above the table.
-        start=least if slots==0 else max(least,table.limit+1)
+        start=least if slots<=1 else max(least,table.limit+1)
         if start<=maxq:
             for p in required:
                 e=max(minimum,demand[p])
@@ -190,11 +198,12 @@ def search(a,table,initial,minimum):
                     e+=1
                     q*=p
                 while q<=maxq:
-                    descend(q,p,e,table.factors(q+1))
+                    if gcd(q+1,exhausted)==1:
+                        descend(q,p,e,table.factors(q+1))
                     e+=1
                     q*=p
             if slots==1:
-                bound=min(maxq,10**24)
+                bound=min(maxq,max(10**24,table.limit))
                 caps={r:e-demand[r] for r,e in fixed.items()}
                 smooth_bases=sorted((r for r in known if caps.get(r)!=0),reverse=True)
                 for d in smooth_products(smooth_bases,caps,(bound+1)//2):
@@ -212,9 +221,7 @@ def search(a,table,initial,minimum):
                 # maximal mass, plus the required bases, might bridge the gap.
                 tail=slots*((10**24+start-1)//start)
                 for p in required:
-                    q=p**max(minimum,demand[p])
-                    while q<start:
-                        q*=p
+                    q=least_required(p,start)
                     tail+=(10**24+q-1)//q
                 if 2*den*tail>=gap*10**24:
                     counts['open']+=1
@@ -234,7 +241,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     if not __debug__ or args.limit<10 or min(args.exponents)<1:
         raise ValueError('Enable assertions and use a positive binary exponent and table limit.')
-    table=PrimePowers(args.limit)
+    table=PrimePowers(args.limit,2 if args.four_simple else 1)
     init={3:1,5:1,7:1,13:1,11:2} if args.four_simple else {}
     for a in args.exponents:
         cc,hits,ex=search(a,table,init,2 if args.four_simple else 1)
