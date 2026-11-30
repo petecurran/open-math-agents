@@ -38,7 +38,7 @@ To count them, start with the nine possible primitive words from the component c
 
 The canonical 17-letter pattern determines the starting residue after exactly 107 edges of observation. If an admissible path has those first 107 labels, its starting value is 172,660,056,857 modulo 247,357,937,827. At 106 edges, both this value and 152,604,007,844 still meet the local unit conditions. This threshold follows from nine small residue checks and the Chinese remainder theorem. Lean verifies the uniqueness statement and both sharpness witnesses independently of the large graph enumeration. [Sharp 107-edge test](SieveExceptionalOrbit.lean)
 
-## Lean verification of the first four stages
+## Lean verification of the first five stages
 
 Starting with the registered H1 assumptions, three standalone Lean proofs project any infinite admissible path onto successive retained vertices modulo 7, 77 and 1,001. At each retained vertex the next choice determines the entire sequence of multipliers up to the next visit. Modulo 77 there are 18 retained branch vertices. Modulo 1,001 there are 107 branch vertices and one representative from each of two deterministic cycles, at residues 89 and 232. Keeping those representatives allows the theorem to cover paths that stay in either cycle forever. [Modulo 7](PrimeChainModSeven.lean) [Modulo 77](PrimeChainMod77.lean) [Modulo 1,001](PrimeChainMod1001.lean)
 
@@ -46,7 +46,9 @@ Each proof for the larger two moduli checks the ranks, distances, destinations a
 
 The recursive proof starts from the registered recurrence and introduces 7, 11, 13 and 17 in turn. For 17 it checks the 109 preceding retained vertices paired with the 17 residues. This gives 1,853 cases before contracting to 731 branch vertices and six cycle representatives. Lean verifies each table and carries the original multiplier sequence through all four stages. [Modular recurrence](SieveDyadicOrbit.lean) [Trace preserved by each contraction](SieveTraceGraph.lean) [Fourth stage](SieveStage17.lean)
 
-Run `python generate_prime_chain_stages.py 17` to regenerate the first four Lean table files. Their proofs check all ranks, forced words and target indices, including the intermediate residues at each added prime. [Table generator](generate_prime_chain_stages.py)
+The fifth stage pairs the 737 retained vertices with residues modulo 19. It checks all 14,003 possibilities and contracts them to 3,395 branch vertices and eight deterministic cycle representatives. [Fifth stage](SieveStage19.lean)
+
+Run `python generate_prime_chain_stages.py 19` to regenerate the first five Lean table files. Their proofs check all ranks, forced words and target indices, including the intermediate residues at each added prime. [Table generator](generate_prime_chain_stages.py)
 
 ## Consequences for varying exponents
 
