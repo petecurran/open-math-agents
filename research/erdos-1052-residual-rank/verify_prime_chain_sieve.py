@@ -1,7 +1,9 @@
 """Prove finite bounds on prime chains using residue graphs read in reverse."""
 
 from argparse import ArgumentParser
+import json
 from math import isqrt, prod
+from pathlib import Path
 
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -38,6 +40,25 @@ def periodic_obstruction(word, primes, multipliers):
         if not remaining:
             return p
     raise ValueError(f'Unresolved periodic word of length {len(word)}')
+
+
+def check_catalog(reverse_periods, multipliers):
+    """Match every recurrent period to the exact forward word used in Lean."""
+    rows = json.loads(Path(__file__).with_name('prime-chain-periods-forward.json').read_text())
+    forward = set()
+    for reverse_word in reverse_periods:
+        word = reverse_word[::-1]
+        canonical = min(word[i:] + word[:i] for i in range(len(word)))
+        forward.add(''.join(str(h) for h in canonical))
+    require(len(rows) == len(forward) and {w for w, _, _ in rows} == forward,
+            'Recurrent periods disagree with the Lean catalog')
+    for w, p, copies in rows:
+        period = bytes(map(int, w))
+        require(copies > 0, 'Each obstruction must have positive length')
+        # Read the forward block backward to compare against the inverse modular map.
+        table = residue_map(period[::-1] * copies, p, multipliers)
+        require(all(x < 0 for x in table), ('incomplete obstruction', w, p, copies))
+    print(f'All {len(rows)} forward periods and their specified finite obstructions agree.')
 
 
 def lift(dest, labels, words, prime, multipliers):
@@ -127,6 +148,8 @@ def verify(multipliers, stages, extra_primes):
         if not len(dest):
             break
     require(not len(dest), 'An unresolved branching component remains')
+    if multipliers == (128, 2048):
+        check_catalog(known_obstructions, multipliers)
     modulus = prod(primes)
     print(f'Multipliers {multipliers}: no directed cycle modulo {modulus}.')
     print(f'Every finite prime chain has at most {modulus + max(primes)} edges.')

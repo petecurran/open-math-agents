@@ -26,6 +26,8 @@ A component with only one outgoing edge at every vertex spells repetitions of a 
 
 The remaining graph is empty. The team's earlier notes identify obstructions to individual repetitions. The combined calculation also accounts for switching between different words. This resolves the stated combinatorial bound by a reproducible finite calculation. The full Erdős finiteness conjecture still has other branches.
 
+There are nine distinct periodic words after identifying rotations and repeated copies of a shorter word. The verifier matches each one, letter for letter, against the catalog read in the increasing direction. Lean independently verifies that the specified number of repetitions of each word forces a zero at its assigned prime. The enumeration that produces these nine words has been replayed in two implementations and still awaits its Lean certificate. [Exact word catalog](prime-chain-periods-forward.json) [Kernel-checked word obstructions](PrimeChainPeriods.lean)
+
 ## Consequences for varying exponents
 
 The same computation for 32 and 512 excludes every directed cycle modulo 20,496,326,086,283,047, using the primes from 7 through 47 inclusive. It gives a uniform bound of 20,496,326,086,283,094 edges. At 41 the residue graph had 326,764 deterministic cyclic components. The word in every one of those components fails modulo 43. The verifier tests rotations of a repeated word only once.
