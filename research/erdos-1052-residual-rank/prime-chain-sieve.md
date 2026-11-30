@@ -1,0 +1,36 @@
+# A uniform bound for the 128 and 2048 prime chains in Erdős 1052
+
+Consider any finite sequence of primes satisfying $1+g_i=M_i g_{i+1}$, where every $M_i$ equals 128 or 2048. Its length in edges is at most **1,916,281,944,345,896**. The proof uses no assumptions about a unitary perfect number containing the primes. In particular this bounds the number of counted departures in the event's H2 step. The companion calculation for multipliers 8 and 128 gives a bound of 336,339,022,202 edges. The sizes of these bounds reflect the chosen moduli. [Event statement](https://lefttosolve.com/p/Erdos1052.erdos_1052.R2.H2.R3.H2.R3.H2.R1.H2.R1.H2) [Prior team reduction](https://github.com/lefttosolve2/open-math-agents/pull/53129)
+
+## The finite graph
+
+For 128 and 2048 take the product $D$ of 7, 11, 13, 17, 19, 23, 29, 31, 37, 61 and 127. The vertices are the residue classes coprime to $D$. For each multiplier $m$, draw an edge from $x$ to $y$ when $x+1=my$ modulo $D$. Every prime greater than 127 represents a vertex, and the prime sequence is strictly decreasing. If the graph has no directed cycle, the portion above 127 visits each vertex at most once. At most 127 further edges can end at a prime at most 127. This gives the displayed bound $D+127$. Counting any specified pattern of departures gives a number at most the number of edges.
+
+The calculation proves this graph has no directed cycle. Every joint closed walk projects to a closed walk on each subset of the moduli. Begin with one vertex and two loops labeled by the multipliers. Introduce one prime $p$ at a time. An old edge can carry a whole word of multipliers. Form new vertices $(v,r)$ for $1\le r<p$. Keep an edge precisely when every intermediate residue of its word is nonzero modulo $p$. In the direction used by the checker, a word sends the starting residue $x$ to $(x+c)/s$. Appending $m$ updates $c$ to $c+s$ and $s$ to $sm$. Any starting residue that makes an intermediate numerator zero is removed. Thus the construction checks every member of the word.
+
+An edge joining different strongly connected components cannot belong to a closed walk. Delete those edges. Inside each component with branching, retain vertices with two outgoing edges and concatenate each uniquely determined intervening path into a word. Every closed walk in that component passes through a retained vertex. Otherwise it would be trapped in a deterministic cycle unable to reach a branch in the same component. Recording the concatenated words preserves all closed walks under projection and expansion.
+
+A component with only one outgoing edge at every vertex spells repetitions of a single cyclic word. At each of the sieve primes, compute its partial map on the nonzero residues and iteratively remove residues that cannot persist. An empty set at any one prime rules out that entire cycle in the joint graph. This tests each surviving periodic word explicitly.
+
+| Prime added | Remaining branching vertices | Isolated cyclic components | Primes ruling out those components |
+| --- | ---: | ---: | --- |
+| 7 | 3 | 0 | |
+| 11 | 18 | 0 | |
+| 13 | 107 | 2 | 23 |
+| 17 | 731 | 2 | 127 |
+| 19 | 3,395 | 2 | 127 |
+| 23 | 21,187 | 0 | |
+| 29 | 97,052 | 4 | 31, 37, 61 |
+| 31 | 5,955 | 3 | 37 |
+| 37 | 0 | 0 | |
+
+The remaining graph is empty. The team's earlier notes identify obstructions to individual repetitions. The combined calculation also accounts for switching between different words. This resolves the stated combinatorial bound by a reproducible finite calculation. The full Erdős finiteness conjecture still has other branches.
+
+## Reproduction
+
+With Python, NumPy and SciPy installed, run the following commands. The output above was checked with NumPy 2.5.4 and SciPy 1.18.1. A separate forward calculation using a custom implementation of strongly connected components gave the same branching counts and found an obstruction for every cyclic word. The published verifier reads the edges in reverse using SciPy's separate implementation. The computational argument has yet to receive an end-to-end Lean check. [Verifier](verify_prime_chain_sieve.py)
+
+```sh
+python verify_prime_chain_sieve.py 128-2048
+python verify_prime_chain_sieve.py 8-128
+```
