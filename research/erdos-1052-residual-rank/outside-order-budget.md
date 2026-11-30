@@ -63,7 +63,7 @@ At $a=4$ the binary weight falls short of $a+1$. At $a=10$ the maximum odd abund
 
 ## Finite census
 
-With all outside orders at most **24**, the complete list is **6, 60, 90 and 87,360**. There are 24 candidate outside primes and their shifts supply at most 94 powers of two. The first pass bounded $a$ by 251. The binary-weight test eliminated every $a>99$. The ordered search visited 44,583 nodes and the independent exponent search visited 57,805. Both returned the same four integers. This is a computer-assisted classification.
+With all outside orders at most **32**, the complete list is **6, 60, 90 and 87,360**. There are 36 candidate outside primes and their shifts supply at most 141 powers of two. The first pass bounded $a$ by 340. The binary-weight test eliminated every $a>147$. The ordered search visited 299,565 nodes and the independent exponent search visited 527,534. Both returned the same four integers. At cutoff 24 the counts were 44,583 and 57,805. These are computer-assisted classifications.
 
 For a fixed order cutoff $X$, let $P_X$ be the union of the prime divisors of $2^m-1$ over $1\le m\le X$, and put $D_X=\sum_{p\in P_X}v_2(p+1)$. The two-adic balance gives $a+1\le 2\omega(2^a+1)+D_X$. The preceding elementary split then gives the finite cutoff
 $$

@@ -44,6 +44,8 @@ For every solution with binary exponent $a\ge2^{42}$, shared odd primes outside 
 
 The only unitary perfect numbers with even binary exponent $a$ for which every odd prime order divides $2a$ are **60 and 87,360**. The proof bounds the total binary valuation from primes whose orders divide a given integer, then reduces the classification to four explicit exponents. [Proof, Lean inputs and arithmetic replay](outside-order-budget.md)
 
+For every unitary perfect number, the least even multiple of the orders outside the binary seed is at least its binary exponent $a$. Equality occurs precisely at 60 and 87,360. For each fixed $\varepsilon>0$ there are only finitely many solutions for which that least even multiple is at most $(2-\varepsilon)a$. [Classification and valuation argument](even-outside-period.md)
+
 ## Reproduce the calculation
 
 Run these commands from this directory with standard Python 3.10 or later and assertions enabled.

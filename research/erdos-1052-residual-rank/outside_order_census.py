@@ -45,9 +45,43 @@ def prime_count_bound(a):
     return count
 
 
+@cache
+def trial_primes():
+    return tuple(p for p in range(3,4096,2) if prime(p))
+
+
+def can_supply_binary(a, pool):
+    remaining = (1 << a) + 1
+    capacity = sum(v2(p+1) for p in pool)
+    for p in trial_primes():
+        if remaining % p == 0:
+            if p not in pool:
+                capacity += v2(p+1)
+            while remaining % p == 0:
+                remaining //= p
+    # Each unseen seed prime exceeds 2^12 and supplies at most two powers
+    # of two. At even a it is 1 modulo 4 and supplies just one.
+    capacity += (1 if a % 2 == 0 else 2)*((remaining.bit_length()-1)//12)
+    return a+1 <= capacity
+
+
+@cache
+def seed_factors_at(a):
+    u = a//2
+    if a % 4 == 2:
+        middle = 1 << ((u+1)//2)
+        square_base = (1 << u)+1
+        low, high = square_base-middle, square_base+middle
+        assert low*high == (1 << a)+1
+        return tuple(sorted(factor(low)+factor(high)))
+    return factor((1 << a)+1)
+
+
 def search(a, outside):
     seed = (1 << a) + 1
-    seed_factors = factor(seed)
+    if not can_supply_binary(a,outside):
+        return [], 0
+    seed_factors = seed_factors_at(a)
     bases = tuple(sorted(set(seed_factors) | outside))
     shifts = {p: v2(p + 1) for p in bases}
     if sum(shifts.values()) < a + 1:

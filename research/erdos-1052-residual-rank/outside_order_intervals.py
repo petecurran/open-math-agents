@@ -2,12 +2,14 @@
 import argparse
 from math import gcd, prod
 
-from outside_order_census import factor, prime_count_bound, v2
+from outside_order_census import can_supply_binary, factor, prime_count_bound, seed_factors_at, v2
 
 
 def check_exponent(a, pool):
     seed = (1 << a) + 1
-    sf = factor(seed)
+    if not can_supply_binary(a,pool):
+        return [], 0
+    sf = seed_factors_at(a)
     allowed = sorted(set(sf) | pool)
     if sum(v2(p+1) for p in allowed) < a+1:
         return [], 0

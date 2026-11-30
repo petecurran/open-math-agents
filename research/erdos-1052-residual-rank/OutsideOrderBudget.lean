@@ -126,5 +126,12 @@ theorem cover_sum {n : ℕ} (up : Erdos1052.IsUnitaryPerfect n) (aPos : 0<n.fact
     _ ≤ _ := sum_le_sum bound
   exact split ▸ Nat.add_le_add left right
 
+theorem seed_weight {p a e : ℕ} (pp : p.Prime) (odd : p≠2) (h : p∣2^a+1) :
+    (p^e+1).factorization 2 ≤ 2 := seed_weight_le_two pp odd h
+
+theorem total_weight {n : ℕ} (up : Erdos1052.IsUnitaryPerfect n) (hp : 0<n.factorization 2) :
+    (∑ p ∈ n.primeFactors.erase 2, (p^(n.factorization p)+1).factorization 2)=n.factorization 2+1 :=
+  odd_weight_identity up hp
+
 #print axioms cover_sum
 end Erdos1052.OutsideOrderBudget
