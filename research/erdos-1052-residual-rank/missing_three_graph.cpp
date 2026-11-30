@@ -8,7 +8,14 @@
 #include <string>
 #include <vector>
 
+#if defined(OMA_FIXED_WEIGHT_BITS)
+using Integer = signed _BitInt(OMA_FIXED_WEIGHT_BITS);
+#elif defined(OMA_WIDE_WEIGHTS)
+#include <gmpxx.h>
+using Integer = mpz_class;
+#else
 using Integer = __int128_t;
+#endif
 
 Integer read_integer() {
     std::string s;
