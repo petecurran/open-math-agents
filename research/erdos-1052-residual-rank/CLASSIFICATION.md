@@ -42,6 +42,8 @@ Lean verifies the $2^k\ell^\ell$ example end to end, including the case where th
 
 For every solution with binary exponent $a\ge2^{42}$, shared odd primes outside the primitive binary seed have reciprocal sum greater than $1/(2\cdot10^{11})$. A separate integer estimate bounds the number of seed primes at most $X$ by $\tau(2a)\lfloor\sqrt X\rfloor$. [Bounds, Lean proofs and fixed-core consequences](primitive-seed-mass.md)
 
+The only unitary perfect numbers with even binary exponent $a$ for which every odd prime order divides $2a$ are **60 and 87,360**. The proof bounds the total binary valuation from primes whose orders divide a given integer, then reduces the classification to four explicit exponents. [Proof, Lean inputs and arithmetic replay](outside-order-budget.md)
+
 ## Reproduce the calculation
 
 Run these commands from this directory with standard Python 3.10 or later and assertions enabled.
