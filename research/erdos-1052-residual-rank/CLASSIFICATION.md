@@ -4,6 +4,8 @@ Let $n$ be a unitary perfect number, $a=v_2(n)$, and $T=n/[2^a(2^a+1)]$. The int
 
 The only solutions with at most **six distinct prime divisors** of $T$ are **6, 60, 90 and 87,360**. This covers every binary exponent. Any further solution must have at least seven distinct residual primes. The unrestricted finiteness problem remains open.
 
+The only solutions in which all but one odd prime can have their orders of 2 dividing twice a common prime power are **6, 60 and 90**. The exceptional prime is arbitrary and the prime power can be arbitrarily large. For 87,360 two exceptions are necessary and sufficient when the common prime power is a power of two. [Proof and exact arithmetic checks](one-exception-period.md)
+
 Independently of the residual prime count, **all five known unitary perfect numbers are the complete list** when the product of the repeated odd prime-power components is at most **625**. This independently verifies cases of @ubuwaits’s earlier fixed-core classification. [Fixed-core classification](fixed-cores.md)
 
 If the exponent of 2 is 4,096 modulo 8,192, every solution has at least six repeated odd prime bases, whose exact prime powers have product exceeding $5\cdot10^{70}$. [Proof and prime certificates](fermat-twelve.md)
