@@ -11,10 +11,13 @@ from missing_three_graph import W
 from other_register_mass import relaxed_base
 
 
-def classify(binary,d,y,h,k,terminal=False,floor=1,cap=None,second=None):
+def classify(binary,d,y,h,k,terminal=False,floor=1,cap=None,second=None,after_second=None):
     # d=0 retains just the ordinary forest. The virtual zero-weight node
     # gives the full y at most one child in every selection.
     fixed = (3,y) if second is None else (3,y,second)
+    if after_second is not None:
+        assert second is not None
+        fixed = (*fixed,after_second)
     endpoint = fixed[-1]
     fixed_bases = {relaxed_base(q) for q in fixed}
     assert None not in fixed_bases
