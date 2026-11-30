@@ -8,6 +8,8 @@ n = 2^a m q₁ ⋯ qₛ,    s ≥ 1,
 
 where the qᵢ are distinct odd primes coprime to m and, for each i ≥ 2, the odd part of qᵢ+1 equals qᵢ₋₁. The first prime, the number of primes, all intervening powers of two, and the binary exponent may vary. The fixed cofactor m can contain any number of primes with any multiplicities. The formal theorem is `finite_single_chain`. The case of unrestricted odd components still admits multiple branches. [Lean theorem](SingleChainFiniteness.lean)
 
+The event team already proved the single-chain obstruction. The earlier reduction credits @manolosake for the infinite-chain argument and establishes a one-sided rational gap for a finite prime path together with boundedly many other prime powers. The proof here gives a direct derivation of the fixed-cofactor finiteness statement. [Earlier team reduction](https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.R3.H2.R1.lean) [Fixed-core contribution](https://github.com/lefttosolve2/open-math-agents/pull/50276)
+
 ## Why an arbitrarily long chain cannot work
 
 Write q₁+1 as 2^h b with b odd. Read each step qᵢ = 2^h qᵢ₋₁−1 one doubling at a time, beginning at b. At a position that emits an odd prime, subtract 1 after doubling. Denote the intermediate integers by V₀,…,V_H and the product of emitted primes by u. Telescoping gives U(u)V_H = 2^H b u, where U is the sum of unitary divisors. The unitary perfect identity becomes
