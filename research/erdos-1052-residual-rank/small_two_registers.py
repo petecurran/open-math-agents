@@ -87,7 +87,7 @@ def excludes(binary,rows,lo,hi,budget,cap3,capd):
     return True
 
 
-def check_case(binary,B,d,path,extra=(),d_max=None):
+def check_case(binary,B,d,path,extra=(),d_max=None,min_a=1):
     paths=(path,*extra)
     cost=sum(twos(q+1) for seq in paths for q in seq)
     roots=[(seq[0]+1)>>twos(seq[0]+1) for seq in paths]
@@ -113,7 +113,7 @@ def check_case(binary,B,d,path,extra=(),d_max=None):
             if not excludes(binary,rows,lo-Fraction(W,2**k),hi,infinity,c3,cd):
                 later.append((c3,cd))
                 continue
-            for a in range(max(1,cost-1),k):
+            for a in range(max(min_a,cost-1),k):
                 lower,upper=log_interval(2**a)
                 if not excludes(binary,rows,lo-upper,hi-lower,a+1-cost,c3,cd):
                     later.append((c3,cd))
