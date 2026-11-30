@@ -38,6 +38,8 @@ A [Lean proof](SuccessorHeight.lean) gives a bound at every depth of a chain sta
 
 For fixed bounds on the number of distinct orders away from the binary seed and the number of odd prime bases in the binary exponent, finiteness also follows if each fixed odd prime has a bound on its own multiplicity in that exponent. The bounds may grow arbitrarily with the prime. The proof extends the team's bounded-order theorem to exponents such as $2^k\ell^\ell$, whose odd-part divisor count can grow without bound. [Proof and earlier team theorem](outside-orders.md)
 
+Lean verifies the $2^k\ell^\ell$ example end to end, including the case where the exponent of $\ell$ has an arbitrary bound depending on $k$ and $\ell$. More generally, only finitely many unitary perfect numbers have all their odd prime orders in a bounded number of geometric progressions whose lengths have fixed bounds depending on the progression parameters. [Binary exponent theorem](PrimePowerOutsideFiniteness.lean) · [General order theorem](GeometricOrderFiniteness.lean)
+
 For every solution with binary exponent $a\ge2^{42}$, shared odd primes outside the primitive binary seed have reciprocal sum greater than $1/(2\cdot10^{11})$. A separate integer estimate bounds the number of seed primes at most $X$ by $\tau(2a)\lfloor\sqrt X\rfloor$. [Bounds, Lean proofs and fixed-core consequences](primitive-seed-mass.md)
 
 ## Reproduce the calculation
