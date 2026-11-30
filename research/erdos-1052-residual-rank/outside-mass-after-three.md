@@ -8,9 +8,9 @@ For the dyadic tower $b=2$ there is a stronger bound using the full prime powers
 $$
   \sum_{p\in T}\frac1{p^{v_p(n)}}>\frac1{4000}.
 $$
-The number of primes in $T$ is unrestricted. In particular, writing $a=v_2(n)$, at least four distinct odd prime divisors outside each tower are smaller than $100000(a-2)$. Indeed the odd components supply at least one factor of 2 each to $2n$, hence there are at most $a+1$ of them. Remove the three smallest outside primes and bound the remaining sum by their count divided by the fourth. The [exact three-exception theorem](ternary-three.md) ensures four such primes exist in the first place. When $a$ is a prime power, the corresponding four primes all divide $n$ outside $2^a+1$.
+The number of primes in $T$ is unrestricted. In particular, writing $a=v_2(n)$, at least four distinct odd prime divisors outside each tower are smaller than $100000(a-2)$. Indeed the odd components supply at least one factor of 2 each to $2n$, hence there are at most $a+1$ of them. Remove the three smallest outside primes and bound the remaining sum by their count divided by the fourth. The [exact three-exception theorem](ternary-three.md) ensures four such primes exist in the first place. When $a=b^h$ is a prime power, applying the result with that base gives four prime divisors outside $2^a+1$. At $b=2$, removing the three smallest outside components by size gives four such components each strictly below $4000(a-2)$.
 
-This is a written proof with an exact arithmetic verifier. The universal tower abundancy estimates used as inputs were also checked in Lean. [Full verifier](outside_mass_after_three.py) · [Dyadic verifier](dyadic_mass_after_three.py) · [Lean input](PrimePowerPeriodMass.lean)
+This is a written proof with an exact arithmetic verifier. The universal tower abundancy estimates used as inputs were also checked in Lean. [Full verifier](outside_mass_after_three.py) · [Independent checks for all odd bases](outside_mass_crosscheck.py) · [Dyadic verifier](dyadic_mass_after_three.py) · [Lean input](PrimePowerPeriodMass.lean)
 
 ## How the small omitted mass enters the proof
 
