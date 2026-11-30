@@ -19,6 +19,8 @@ The exact estimates give the following strict upper bounds for the product of \(
 \]
 The two decimal constants here are exact rational upper bounds. When a given \(p\in P_\ell\) is absent or has exponent at least \(e\), we may multiply the bound by \(F(p^e)/F(p)\). To see this, apply the original bound after adjoining \(p\) and then replace its factor by the smaller one. Several different primes can be handled simultaneously.
 
+Lean verifies the uniform product estimate for every finite set of tower primes and the lower bound $25/256$ for reciprocal mass outside the tower. The latter applies to every unitary perfect number beyond 6, 60 and 90. [Uniform product estimate](PrimePowerPeriodMass.lean) · [Outside mass theorem](PrimePowerPeriodEscape.lean)
+
 ## Why 3 and 5 must both be simple
 
 The event's small-exponent theorem leaves only \(6,60,90\) if \(a<5\). Assume \(a\ge5\), so the odd abundancy is at least \(64/33\). In each row below the displayed upper bound would apply if the indicated prime were absent or had exponent at least two. Every entry is smaller than \(64/33\), as the exact verifier checks. Here \(3\in P_\ell\) for every \(\ell\), \(5\in P_2\), and \(7\in P_3\).

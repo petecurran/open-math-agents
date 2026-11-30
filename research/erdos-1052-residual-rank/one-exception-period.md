@@ -4,6 +4,8 @@ For every prime \(\ell\), the unitary perfect numbers with the following propert
 
 This is a written proof with an exact finite computation. It uses @ubuwaits's event theorem that \(v_2(n)<5\) leaves only \(6,60,90\). [Upstream small-exponent classification](https://github.com/lefttosolve2/open-math-agents/blob/b8377676a30802137135d4b71565a6835a5dcc3d/reductions/Erdos1052.erdos_1052.R2.lean#L527) · [Exact verifier](prime_power_period.py)
 
+Lean verifies the uniform product estimate for every finite set of tower primes and the lower bound $25/256$ for reciprocal mass outside the tower. The latter applies to every unitary perfect number beyond 6, 60 and 90. [Uniform product estimate](PrimePowerPeriodMass.lean) · [Outside mass theorem](PrimePowerPeriodEscape.lean)
+
 ## An upper bound over arbitrarily many orders
 
 Let \(P_\ell\) consist of all odd primes \(p\) for which \(\operatorname{ord}_p(2)\mid 2\ell^j\) for some \(j\ge0\). For every finite \(S\subset P_\ell\),
