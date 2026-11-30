@@ -65,3 +65,13 @@ python3 verify_periodic_prime_chains.py --gp /path/to/gp
 ```
 
 Lean checks the translation theorem, its valuation criterion, the prime-boundary bound and the modulo-15 tail. The prefix enumeration and the 1,212-span factor audit use the separate exact replay.
+
+## Chains whose jump patterns may change
+
+There is also a uniform bound for a class of chains whose full schedule need not repeat. Suppose every jump exponent lies between 2 and $H$. Let $k\ge1$ with $kH\le1212$. If the entire list of jumps contains at most $k$ distinct consecutive blocks of $k$ jumps, then its length is at most
+$$k(2^{kH+1}+5).$$
+For example this covers exponents from 2 through 16 when at most 75 different 75-jump blocks appear. The bound is deliberately coarse.
+
+To see this, use the observed $k$-jump blocks as vertices and the observed one-step shifts as edges. Within a strongly connected component containing a cycle, every vertex can take at least one internal edge. If some vertex could take two different letters internally, every suffix of that vertex of length $j<k$ could also take two letters. Every other length-$j$ suffix in the component can take at least one. Those extensions are distinct across different suffixes. Starting from the empty suffix, there must therefore be at least $k+1$ different $k$-jump blocks in that component. This is the finite counting argument behind Morse–Hedlund periodicity. [Kernel-checked branching lemma](PrimeChainWordCounts.lean) · [Morse and Hedlund, *Symbolic Dynamics*](https://doi.org/10.2307/2371264)
+
+Consequently every such component is a single directed cycle, and the path can visit each component only once. For a cycle of $c$ vertices, its $c$ jumps have at most $cH\le kH$ binary positions and contain a zero. Each complete circuit therefore follows a word covered by the finite-range result. If there is a translating prime, it is at most $2^{kH}-1$, so $2^{kH+1}$ complete circuits are impossible. In the remaining case the word has an even jump. Beyond the prime 3 a path can use at most one even jump, since modulo 3 it must move from 2 to 1 at that jump and then stay at 1. Three complete circuits are already impossible. Any partial circuit and its initial vertex fit within $c(2^{kH+1}+4)$ visited vertices. A singleton component without a loop is visited just once. The sum of the component sizes is at most $k$, and at most $k-1$ initial jumps precede the first window. This gives the displayed bound, also when the chain has fewer than $k$ jumps.
