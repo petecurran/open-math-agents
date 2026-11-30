@@ -74,6 +74,16 @@ def examples():
         assert prod(y+1 for y in [2**a,*odd.values()])==2*n
         missing={((y+1)>>val(y+1,2)) for y in odd.values()}-set(odd.values())-{1}
         bases=set().union(*(factor(d) for d in missing))
+        predecessors=[(y+1)>>val(y+1,2) for y in odd.values()]
+        terminals={p for p,y in odd.items() if y not in predecessors}
+        seed=2**a+1
+        seed_bases=set(factor(seed))
+        assert prod(odd[p] for p in terminals)==seed*prod(d for d in predecessors if d in missing)
+        assert terminals==seed_bases|bases
+        assert len(terminals)==sum(d not in odd.values() for d in predecessors)
+        if 3 in terminals:
+            H=max((val(d,3) for d in missing),default=0)
+            assert ex[3]<=(H+1)*len(seed_bases)+H*len(bases)+1
         C=sum(y%3==2 for y in odd.values())
         R=sum(ex[p]==1 and p%12==7 and val(p+1,2)%2==0 for p in odd)
         assert C<=R+sum(p%3==2 for p in bases)+(1+a%2)*sum(d%3==0 for d in missing)+2
@@ -87,6 +97,7 @@ def examples():
         assert prod(2*3**i+1 for i in range(2,h+2))>2**h*3**(h*(h+3)//2)
     assert 5**31>2**71 and 3**44 < 2**71 < 3**45
     assert 45*(25*10**15)+1529 < 2**60 and 44*34+33==1529
+    assert 45*(25*10**15)+1981 < 2**60 and 44*45+1==1981
     print('Checked the five known examples and the 25 quadrillion threshold.',flush=True)
 
 
