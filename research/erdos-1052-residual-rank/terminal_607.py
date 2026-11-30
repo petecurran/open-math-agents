@@ -54,12 +54,15 @@ def verify(binary):
     opts = dict(terminal=True, second=19, after_second=607)
     assert graph.classify(binary, 0, 5, 35, 20, **opts)
     pending = candidates()
+    closed_at = {}
     for height, k in SCHEDULE:
         remaining = []
         for i, d in enumerate(pending):
             if (not small_exponents_close(d, PREFIX, PAID, k)
                     or not graph.classify(binary, d, 5, height, k, **opts)):
                 remaining.append(d)
+            else:
+                closed_at[d]=k
             if i % 256 == 255:
                 for fn in (graph.log_interval, graph.relaxed_base, possible_prime):
                     fn.cache_clear()
@@ -80,6 +83,7 @@ def verify(binary):
     shifts=[j for j in range(1,k+2,2) if j+PAID<=k or 607*2**j<2**(k+1)]
     print('Largest closing k:',k,'Possible next shifts:',
           [j for j in shifts if graph.relaxed_base(607*2**j-1)],flush=True)
+    return closed_at
 
 
 if __name__=='__main__':
