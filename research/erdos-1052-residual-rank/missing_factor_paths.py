@@ -26,6 +26,8 @@ def factor(n):
                 v += 1
             out.append((p, v))
     for p in range(3, isqrt(n)+1, 2):
+        if p*p > n:
+            break
         if n % p:
             continue
         v = 0
