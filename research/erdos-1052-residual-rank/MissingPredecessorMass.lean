@@ -76,6 +76,19 @@ private theorem geometric (N : ℕ) :
   | zero => norm_num
   | succ N ih => rw [sum_range_succ,pow_succ]; linarith
 
+/-- Keep the actual first vertex of every removed path in the reciprocal budget. -/
+theorem actual_birth_loss {ι : Type*} [DecidableEq ι] (S : Finset ι)
+    (head : ι → ℕ) (tail : ι → List ℕ) (large : ∀ i ∈ S, 1 < head i)
+    (paths : ∀ i ∈ S, Path (head i) (tail i)) :
+    1-(∏ i ∈ S, reciprocal (head i :: tail i)) ≤
+      2 * ∑ i ∈ S, 1/((head i : ℚ)+1) := by
+  rw [mul_sum]
+  apply (product_loss S (fun i => reciprocal (head i :: tail i))
+    (fun i _ => reciprocal_mem _)).trans
+  apply sum_le_sum
+  intro i hi
+  simpa only [mul_one_div] using path_loss (paths i hi) (large i hi)
+
 theorem birth_weights (K : Finset ℕ) (pos : ∀ k ∈ K, 0 < k) :
     (∑ k ∈ K, (1/2:ℚ)^k) ≤ 1 := by
   let N := K.sup id + 1
@@ -156,6 +169,7 @@ theorem cutoff_76 {r x s a : ℕ} (trace : Trace r x s)
   exact (vertex_bound trace).trans_lt ((Nat.mul_le_mul root powBound).trans_lt (by decide))
 
 #print axioms path_loss
+#print axioms actual_birth_loss
 #print axioms distinct_register_loss
 #print axioms cut_one
 #print axioms cutoff_76
