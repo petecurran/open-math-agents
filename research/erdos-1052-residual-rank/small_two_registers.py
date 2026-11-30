@@ -87,7 +87,7 @@ def excludes(binary,rows,lo,hi,budget,cap3,capd):
     return True
 
 
-def check_case(binary,B,d,path,extra=(),d_max=None,min_a=1):
+def check_case(binary,B,d,path,extra=(),d_max=None,min_a=1,seed_threes=0):
     paths=(path,*extra)
     cost=sum(twos(q+1) for seq in paths for q in seq)
     roots=[(seq[0]+1)>>twos(seq[0]+1) for seq in paths]
@@ -98,11 +98,12 @@ def check_case(binary,B,d,path,extra=(),d_max=None,min_a=1):
         value//=3
         v+=1
     infinity=10**7
-    maxd=(B-1)//v if v else infinity
+    available=B-seed_threes
+    maxd=(available-1)//v if v else infinity
     if d_max is not None:
         maxd=min(maxd,d_max)
     # Slice by the actual total multiplicity of d only when it consumes 3.
-    pairs=[(B-v*t-paid3,t-paidd) for t in range(1,maxd+1)] if v else [(B-paid3,maxd-paidd)]
+    pairs=[(available-v*t-paid3,t-paidd) for t in range(1,maxd+1)] if v else [(available-paid3,maxd-paidd)]
     unresolved=list(pairs)
     for h,k in SCHEDULE:
         rows,lo,hi=forest(d,paths,h)
