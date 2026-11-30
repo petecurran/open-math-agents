@@ -37,7 +37,7 @@ def first_stops(B):
         path.insert(0,v)
 
 
-def forest(d,paths,h):
+def forest(d,paths,h,absent=()):
     fixed={relaxed_base(q) for path in paths for q in path}
     roots={1,3,d}
     parent,base={},{}
@@ -46,7 +46,7 @@ def forest(d,paths,h):
         x=pending.pop()
         q=2*x-1
         while q<2**h:
-            if q>3 and q!=d and q%3 and (q%3==1 or x%3==0):
+            if q>3 and q!=d and q not in absent and q%3 and (q%3==1 or x%3==0):
                 p=relaxed_base(q)
                 if p and p not in fixed:
                     parent[q],base[q]=x,p
