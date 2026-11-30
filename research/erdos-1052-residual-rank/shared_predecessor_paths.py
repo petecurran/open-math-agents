@@ -72,6 +72,12 @@ def tower_cap(d, b, m, odd):
         # For odd a the seed supplies one additional 3.
         e = m * v + int(odd and p == 3)
         cap *= factor(p**e) / factor(p)
+    if m == 1:
+        # d is missing. If d is itself a prime power its prime occurs
+        # to a strictly higher exponent than the one in this predecessor.
+        p = prime_base(d)
+        if p is not None and witnessed_tower(p, b) and not (odd and p == 3):
+            cap *= factor(p * d) / factor(d)
     if d == 7 and b == 2 and odd:
         # A simple 5 and the odd-a seed cannot both pay a simple 3.
         cap *= max(factor(9) / factor(3), factor(25) / factor(5))
@@ -95,7 +101,7 @@ def verify():
     for d in range(3, 25, 2):
         loss = Q(1, 27 if d == 3 else 90)
         for b in TOWER:
-            for m in range(2, 12):
+            for m in range(1, 12):
                 for odd in (False, True):
                     # m distinct birth shifts cost at least 1+...+m;
                     # a prime dividing d has its own additional shift.
@@ -114,7 +120,7 @@ def verify():
     assert ordinary_tail < Q(1, 27)
     for d, margin in margins.items():
         print(f'd={d:2} lower margin, rounded down: {int(10**6*margin)}/1000000')
-    print('660 finite rows and all d >= 25 passed.')
+    print('726 finite rows and all d >= 25 passed.')
 
 
 def predecessor(x):
@@ -125,7 +131,7 @@ def predecessor(x):
 
 
 def single_predecessor_upper(required, omit, terminal=()):
-    """Odd a, D={3}, B>10^6. All components below CUTOFF are coprime to 3."""
+    """On retained paths from 1 and 3, no component below CUTOFF is divisible by 3."""
     if omit in required:
         raise ValueError('cannot omit a required component')
     bases = {prime_base(x): x for x in required}
@@ -167,7 +173,7 @@ def forced_components():
     for group in ((5, 7, 13), (11, 19, 31)):
         for x in group:
             bound = single_predecessor_upper(required, x)
-            assert bound < target(30)
+            assert bound < target(9) * (1 - Q(2, 3000))
             print(f'omitting {x:2}: upper rounded up {1 + (10**6*bound)//1}/1000000')
         required.update(group)
 
