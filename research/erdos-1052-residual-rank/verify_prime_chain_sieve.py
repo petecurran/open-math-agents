@@ -63,7 +63,8 @@ def recurrent_edges(edges):
     return ncomponents, component
 
 
-def compress(edges, component_count, component, old_labels, old_words, p, primes, multipliers):
+def compress(edges, component_count, component, old_labels, old_words, p, primes, multipliers,
+             known_obstructions):
     degree = (edges >= 0).sum(axis=1)
     branch = np.flatnonzero(degree == 2)
     branched = np.zeros(component_count, dtype=bool)
@@ -88,7 +89,12 @@ def compress(edges, component_count, component, old_labels, old_words, p, primes
     killers = set()
     for root in ring_roots:
         _, word = follow(root, int(edges[root, 0] < 0))
-        killers.add(periodic_obstruction(word, primes, multipliers))
+        # Repeating a rotated primitive period describes the same closed orbit.
+        period = word[:(word + word).find(word, 1)]
+        key = min(period[j:] + period[:j] for j in range(len(period)))
+        if key not in known_obstructions:
+            known_obstructions[key] = periodic_obstruction(key, primes, multipliers)
+        killers.add(known_obstructions[key])
     dest = np.empty((len(branch), 2), dtype=np.int32)
     labels = np.empty_like(dest)
     ids = {}
@@ -109,12 +115,13 @@ def verify(multipliers, stages, extra_primes):
     dest = np.array([[0, 0]], dtype=np.int32)
     labels = np.array([[0, 1]], dtype=np.int32)
     words = [bytes([0]), bytes([1])]
+    known_obstructions = {}
     for p in stages:
         require(len(dest) * (p - 1) < 2**30, 'array index exceeds the implementation bound')
         edges = lift(dest, labels, words, p, multipliers)
         count, component = recurrent_edges(edges)
         dest, labels, words, nrings, killers = compress(
-            edges, count, component, labels, words, p, primes, multipliers)
+            edges, count, component, labels, words, p, primes, multipliers, known_obstructions)
         print(f'mod {p}: {len(dest)} branching vertices, {nrings} isolated cycles, '
               f'cycle obstructions {killers}', flush=True)
         if not len(dest):
@@ -127,8 +134,11 @@ def verify(multipliers, stages, extra_primes):
 
 if __name__ == '__main__':
     cli = ArgumentParser(description=__doc__)
-    cli.add_argument('case', choices=['8-128', '128-2048'])
-    if cli.parse_args().case == '128-2048':
+    cli.add_argument('case', choices=['8-128', '32-512', '128-2048'])
+    case = cli.parse_args().case
+    if case == '128-2048':
         verify((128, 2048), (7, 11, 13, 17, 19, 23, 29, 31, 37), (61, 127))
+    elif case == '32-512':
+        verify((32, 512), (7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43), (47,))
     else:
         verify((8, 128), (7, 11, 13, 17, 19), (127, 8191))

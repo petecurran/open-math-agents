@@ -26,6 +26,23 @@ A component with only one outgoing edge at every vertex spells repetitions of a 
 
 The remaining graph is empty. The team's earlier notes identify obstructions to individual repetitions. The combined calculation also accounts for switching between different words. This resolves the stated combinatorial bound by a reproducible finite calculation. The full Erdős finiteness conjecture still has other branches.
 
+## Consequences for varying exponents
+
+The same computation for 32 and 512 excludes every directed cycle modulo 20,496,326,086,283,047, using the primes from 7 through 47 inclusive. It gives a uniform bound of 20,496,326,086,283,094 edges. At 41 the residue graph had 326,764 deterministic cyclic components. The word in every one of those components fails modulo 43. The verifier tests rotations of a repeated word only once.
+
+These three finite computations also handle chains where the multipliers vary throughout a range. Write a chain in increasing order as $q_{i+1}=2^{h_i}q_i-1$. There is a uniform bound on its length if every $h_i$ lies in $[3,10]$. There is also a uniform bound if every $h_i$ lies in $[5,12]$.
+
+After the first two edges all vertices are primes greater than 5 and congruent to 1 modulo 3. Indeed, a vertex following a prime greater than 3 cannot be 2 modulo 3, and the increasing lower bound on the multipliers puts it above 5. The exponents on the remaining edges are therefore odd. Modulo 5 the available multipliers are 2 and 3. The possible nonzero transitions are
+
+| Current residue | Next residue with multiplier 2 mod 5 | Next residue with multiplier 3 mod 5 |
+| ---: | ---: | ---: |
+| 1 | 1 | 2 |
+| 2 | 3 | |
+| 3 | | 3 |
+| 4 | 2 | 1 |
+
+There can be at most three changes of residue, in the order $4,1,2,3$ with possible omissions. The run at residue 1 always uses exponents 5 and 9 in the ranges in question. The run at residue 3 uses 3 and 7 in the first range, or 7 and 11 in the second. Each run has the applicable two-multiplier bound above. The total number of edges is at most the sum of the two bounds plus five. The event team had already identified the two stationary residue classes. The joint sieve supplies the bounds on their two-multiplier runs. [Earlier team analysis](https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R3.H2.R1.H2.R1.H3.R1.lean)
+
 ## Reproduction
 
 With Python, NumPy and SciPy installed, run the following commands. The output above was checked with NumPy 2.5.4 and SciPy 1.18.1. A separate forward calculation using a custom implementation of strongly connected components gave the same branching counts and found an obstruction for every cyclic word. The published verifier reads the edges in reverse using SciPy's separate implementation. The computational argument has yet to receive an end-to-end Lean check. [Verifier](verify_prime_chain_sieve.py)
@@ -33,4 +50,5 @@ With Python, NumPy and SciPy installed, run the following commands. The output a
 ```sh
 python verify_prime_chain_sieve.py 128-2048
 python verify_prime_chain_sieve.py 8-128
+python verify_prime_chain_sieve.py 32-512
 ```
