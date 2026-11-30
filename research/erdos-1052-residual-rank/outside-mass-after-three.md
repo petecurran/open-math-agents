@@ -26,7 +26,7 @@ The even exponent must then be 6. Its seed and $25+1$ both supply 13, contrary t
 
 ## Dyadic tower
 
-Allow the omitted product factor $4000/3999$ in the [dyadic proof](dyadic-three.md). The retained exceptions besides 7 now have components $x,y<200$ since $VF(7)F(13)F(200)\,4000/3999<R(12)$. The reciprocal sum of the dyadic primes beyond 3, 5, 17 still costs less than $1/10000$ when charged at their compulsory exponents. Enumerating the enlarged set of pairs and the two possibilities for 17 gives 460 intervals. All their lower endpoints are at least 2 or their upper endpoints, including both tail factors, are below $R(12)$.
+Allow the omitted product factor $4000/3999$ in the [dyadic proof](dyadic-three.md). The retained exceptions besides 7 now have components $x,y<200$ since $VF(7)F(13)F(200)\,4000/3999<R(12)$. The reciprocal sum of the dyadic primes beyond 3, 5, 17 still costs less than $1/10000$ when charged at their compulsory exponents. Enumerating the enlarged set of pairs and the two possibilities for 17 gives 460 intervals. All their lower endpoints are at least 2 or their upper endpoints, including both tail factors, are below $R(12)$. Lean independently checks the complete list of permitted exceptional components and every one of these rational interval comparisons. [Lean interval certificate](DyadicThreeIntervals.lean)
 
 ## Base 3
 
