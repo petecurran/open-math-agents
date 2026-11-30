@@ -48,6 +48,17 @@ The recursive proof starts from the registered recurrence and introduces 7, 11, 
 
 The fifth stage pairs the 737 retained vertices with residues modulo 19. It checks all 14,003 possibilities and contracts them to 3,395 branch vertices and eight deterministic cycle representatives. [Fifth stage](SieveStage19.lean)
 
+A compact second generator reproduces the source of each of the first seven stages byte for byte. At stage eight it lifts 97,184 vertices modulo 31 to 3,012,704 states and retains 5,955 branch vertices and 774 representatives of deterministic cycles. At stage nine the graph modulo 37 has 248,973 states, with 769 representatives and no branching after contraction. Each of its legal edges is a self-loop, with exactly one legal choice per vertex. The generated tables for stages six through nine still require their Lean checks.
+
+Lean has independently checked the conclusion drawn from this terminal graph. Of its 769 vertices, 768 repeat only the multiplier 128. The remaining one repeats a rotation of the 17-letter pattern. For every trace in the terminal graph, the proof recovers either 126 consecutive 128s or eight canonical copies of the 17-letter pattern **in the original sequence of multipliers**. It uses strict increase of the trace times and every letter on the compressed edge. The resulting implication has exactly the registered H1 conclusion, conditional on projecting the input path to this terminal graph. This isolates the remaining formal work in the intermediate graph projections. [Terminal graph and proof](SieveTerminalRings.lean) [Trace lemma](SieveTracePeriod.lean) [Implication for registered H1](SieveRegisteredCover.lean)
+
+To regenerate the complete tables and the terminal certificate with Python, NumPy and SciPy, run the following commands in this directory.
+
+```sh
+python fast_prime_chain_stages.py generated 37
+python generate_terminal_rings.py generated/final-rings.json generated/SieveTerminalRings.lean
+```
+
 Run `python generate_prime_chain_stages.py 19` to regenerate the first five Lean table files. Their proofs check all ranks, forced words and target indices, including the intermediate residues at each added prime. [Table generator](generate_prime_chain_stages.py)
 
 The balanced subclass now has a separate 133-edge upper bound. It applies when every pair of equal-length windows has counts of the larger multiplier differing by at most one. [Balanced schedules and the exact finite test](balanced-prime-chains.md)
