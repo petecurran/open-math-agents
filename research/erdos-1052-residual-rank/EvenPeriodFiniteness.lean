@@ -8,7 +8,7 @@ finitely many unitary perfect numbers can have an even outside period that small
 namespace Erdos1052.EvenPeriodFiniteness
 open Finset EvenPeriodWeight
 
-private theorem prime_card {n : ℕ} (up : Erdos1052.IsUnitaryPerfect n)
+theorem prime_card {n : ℕ} (up : Erdos1052.IsUnitaryPerfect n)
     (pos : 0<n.factorization 2) : n.primeFactors.card ≤ n.factorization 2+2 := by
   let S := n.primeFactors.erase 2
   have odd (p : ℕ) (hp : p∈S) : Odd p := by
