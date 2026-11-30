@@ -50,6 +50,8 @@ The fifth stage pairs the 737 retained vertices with residues modulo 19. It chec
 
 Run `python generate_prime_chain_stages.py 19` to regenerate the first five Lean table files. Their proofs check all ranks, forced words and target indices, including the intermediate residues at each added prime. [Table generator](generate_prime_chain_stages.py)
 
+The balanced subclass now has a separate 133-edge upper bound. It applies when every pair of equal-length windows has counts of the larger multiplier differing by at most one. [Balanced schedules and the exact finite test](balanced-prime-chains.md)
+
 ## Consequences for varying exponents
 
 The same computation for 32 and 512 excludes every directed cycle modulo 20,496,326,086,283,047, using the primes from 7 through 47 inclusive. It gives a uniform bound of 20,496,326,086,283,094 edges. At 41 the residue graph had 326,764 deterministic cyclic components. The word in every one of those components fails modulo 43. The verifier tests rotations of a repeated word only once.
