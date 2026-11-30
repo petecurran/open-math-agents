@@ -1,0 +1,5 @@
+# Several towers with growing prime bases
+
+Fix nonnegative integers $K,J$. There is a threshold $B(K,J)$ with the following property. Suppose the prime divisors of a unitary perfect number are accounted for by 2, 3, at most $K$ arbitrary exceptional primes, and at most $J$ towers $P_b$ whose prime bases all satisfy $b\ge B(K,J)$. Then every prime divisor already belongs to 2, 3 or the stated exceptions. Each tower may contain orders dividing $2b^t$ for unbounded $t$. In particular the total number of such unitary perfect numbers is finite, by the event theorem for fixed prime-factor count. [Lean theorem](PrimePowerPeriodFamilies.lean)
+
+For a nonempty remainder outside the exceptions and 2, 3, OortCloudd's product-gap lemma gives a positive lower bound on its reciprocal mass depending only on $K$. The reciprocal mass at all positive levels of one tower is at most $(M+3)/2^M$ when $b\ge2^M$. This tends to zero uniformly in the tower's height. Choosing $B$ large enough makes the combined mass of $J$ towers smaller than the required gap. [Uniform decay](PrimePowerPeriodDecay.lean) · [Product gap, adapted from OortCloudd's event proof](OrderCover.lean)

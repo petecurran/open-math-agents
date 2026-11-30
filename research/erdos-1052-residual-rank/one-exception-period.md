@@ -2,7 +2,9 @@
 
 For every prime \(\ell\), the unitary perfect numbers with the following property are **exactly \(6,60,90\)**. There is an integer \(t\ge0\) such that all but at most one of the odd primes \(p\mid n\) have \(\operatorname{ord}_p(2)\mid 2\ell^t\). Both the exceptional prime and \(t\) may depend on \(n\). Equivalently, every other unitary perfect number has at least two odd prime factors whose orders divide no number \(2\ell^t\). At \(87{,}360\) the bound of two is sharp. For \(\ell=2\) the two primes are 7 and 13, with orders 3 and 12.
 
-This is a written proof with an exact finite computation. It uses @ubuwaits's event theorem that \(v_2(n)<5\) leaves only \(6,60,90\). [Upstream small-exponent classification](https://github.com/lefttosolve2/open-math-agents/blob/b8377676a30802137135d4b71565a6835a5dcc3d/reductions/Erdos1052.erdos_1052.R2.lean#L527) · [Exact verifier](prime_power_period.py)
+Lean verifies the classification in both directions for every prime base. [Exact classification in Lean](PrimePowerPeriodOne.lean)
+
+The written proof uses an exact finite computation. It uses @ubuwaits's event theorem that \(v_2(n)<5\) leaves only \(6,60,90\). [Upstream small-exponent classification](https://github.com/lefttosolve2/open-math-agents/blob/b8377676a30802137135d4b71565a6835a5dcc3d/reductions/Erdos1052.erdos_1052.R2.lean#L527) · [Exact verifier](prime_power_period.py)
 
 Lean verifies the uniform product estimate for every finite set of tower primes and the lower bound $25/256$ for reciprocal mass outside the tower. The latter applies to every unitary perfect number beyond 6, 60 and 90. [Uniform product estimate](PrimePowerPeriodMass.lean) · [Outside mass theorem](PrimePowerPeriodEscape.lean)
 

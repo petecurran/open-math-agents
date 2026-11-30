@@ -94,7 +94,7 @@ private lemma inverse_product_loss (S : Finset ℕ) (w : ℕ → ℕ) :
     change 1-(1/((w p:ℚ)+1)+s)≤_
     nlinarith [mul_nonneg nn (by positivity : 0≤1/((w p:ℚ)+1))]
 
-private lemma reciprocal_mass_of_remaining (k : ℕ) :
+lemma reciprocal_mass_of_remaining (k : ℕ) :
     ∃ δ : ℚ, 0<δ ∧ ∀ (S T : Finset ℕ) (w : ℕ → ℕ), S.card≤k → T.Nonempty →
     (∀ p∈S∪T,0<w p) →
     (∏ p∈S,(w p:ℚ)/((w p:ℚ)+1))*(∏ p∈T,(w p:ℚ)/((w p:ℚ)+1))=1/2 →
@@ -135,7 +135,7 @@ private lemma bounded_when_prime_bases_small (L : ℕ) : ∃ U : ℕ, ∀ {n : �
   rw [Finset.card_range] at card
   exact ub ⟨h,card⟩
 
-private lemma inverse_weight_balance {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
+lemma inverse_weight_balance {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
     (∏ p∈n.primeFactors, ((p^(n.factorization p):ℕ):ℚ)/(((p^(n.factorization p):ℕ):ℚ)+1))=1/2 := by
   have num := Nat.prod_primeFactors_pow_factorization h.2.ne'
   have den := OMA.R_Erdos1052_erdos_1052_R4.balance_eq h
