@@ -11,12 +11,16 @@ from missing_three_graph import W
 from other_register_mass import relaxed_base
 
 
-def classify(binary,d,y,h,k,terminal=False,floor=1,cap=None):
+def classify(binary,d,y,h,k,terminal=False,floor=1,cap=None,second=None):
     # d=0 retains just the ordinary forest. The virtual zero-weight node
     # gives the full y at most one child in every selection.
+    fixed = (3,y) if second is None else (3,y,second)
+    endpoint = fixed[-1]
+    fixed_bases = {relaxed_base(q) for q in fixed}
+    assert None not in fixed_bases
     pending = [1] + ([d] if d else [])
-    if not terminal and (not d or d % y):
-        pending.append(y)
+    if not terminal and (not d or gcd(d,endpoint)==1):
+        pending.append(endpoint)
     parent,base,root = {},{},{}
     while pending:
         x = pending.pop()
@@ -24,17 +28,17 @@ def classify(binary,d,y,h,k,terminal=False,floor=1,cap=None):
         while q < 2**h:
             if q > 3 and q % 3 == 1 and q != d:
                 p = relaxed_base(q)
-                if p and p != y and (not d or d % p or q >= p**floor):
+                if p and p not in fixed_bases and (not d or d % p or q >= p**floor):
                     parent[q],base[q] = x,p
-                    root[q] = q if x in (1,d,y) else root[x]
+                    root[q] = q if x in (1,d,endpoint) else root[x]
                     if not d or gcd(p,d)==1:
                         pending.append(q)
             q = 2*q+1
     order = sorted(parent)
     starts = [q for q in order if parent[q]==d]
-    births = sum(parent[q] in (1,d,y) for q in order)
+    births = sum(parent[q] in (1,d,endpoint) for q in order)
     lo,hi = ln2()
-    for x in (3,y):
+    for x in fixed:
         lower,upper = log_interval(x)
         lo -= upper
         hi -= lower
@@ -47,7 +51,7 @@ def classify(binary,d,y,h,k,terminal=False,floor=1,cap=None):
         groups = {p:i+1 for i,p in enumerate(sorted({base[q] for q in nodes}))}
         rows = [(-1,0,0,0)]
         for q in nodes:
-            index = 0 if parent[q] == y else ids.get(parent[q],-1)
+            index = 0 if parent[q] == endpoint else ids.get(parent[q],-1)
             rows.append((index,groups[base[q]],*log_interval(q)))
         text = '\n'.join([str(len(rows)),*(' '.join(map(str,r)) for r in rows),
                           f'{lo.numerator//lo.denominator} {-(-hi.numerator//hi.denominator)}'])
