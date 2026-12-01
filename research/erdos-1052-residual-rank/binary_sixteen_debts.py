@@ -42,6 +42,7 @@ def run(frontier, output, executable, begin, end, revisit, cutoff):
     finally:
         debt.close()
     print("Completed rows",begin,end,dict(counts),"solutions",sorted(found),flush=True)
+    return counts,found
 
 
 if __name__ == "__main__":
