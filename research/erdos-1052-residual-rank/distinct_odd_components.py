@@ -12,10 +12,13 @@ from collections import Counter
 from functools import lru_cache
 from math import gcd, isqrt, prod
 from pathlib import Path
+from subprocess import check_output
 import json
 
 from check_ternary_closure import certify_primes
 from fixed_binary_ordered import full_factors
+from semismooth_successors import bounded_successors, successor_choices
+from compulsory_power_exterior import component_bit_bound, forced_exponents
 
 
 def v2(n):
@@ -40,9 +43,10 @@ def read_seeds(path, gp):
 
 
 class PrimePowers:
-    def __init__(self, cutoff, seeds):
+    def __init__(self, cutoff, seeds, lifts=None):
         self.cutoff = cutoff
         self.seeds = seeds
+        self.lifts = lifts
         self.smallest = array("I", [0]) * (cutoff + 2)
         for p in range(2, isqrt(cutoff + 1) + 1):
             if not self.smallest[p]:
@@ -108,6 +112,20 @@ def fermat_power(p):
     return value
 
 
+def checked_lift_range(executable, limit):
+    lines = check_output([str(executable), str(limit)], text=True).splitlines()
+    status = lines[-1].split()
+    assert len(status) == 3 and status[:2] == ["completed", str(limit)]
+    assert int(status[2]) > 0
+    exceptions = []
+    for row in lines[:-1]:
+        tag, value = row.split()
+        p = int(value)
+        assert tag == "lift" and 3 <= p <= limit and pow(2, p-1, p*p) == 1
+        exceptions.append(fermat_power(p))
+    return limit, max(exceptions, default=1)
+
+
 def compulsory_options(need, upper):
     choices = {}
     for p, x in need.items():
@@ -117,7 +135,7 @@ def compulsory_options(need, upper):
     return choices
 
 
-def smooth_choices(table, fixed, demands, need, lower, upper, binary_missing=False):
+def smooth_choices(table, fixed, demands, need, lower, upper, binary_missing=False, other_free=0):
     choices = compulsory_options({p: x for p, x in need.items() if p != 2}, upper)
     # For a free power q, every prime of q+1 must have a different base.
     capacities = {p: valuation(x, p) + int(p == 2) - valuation(demands, p)
@@ -125,8 +143,9 @@ def smooth_choices(table, fixed, demands, need, lower, upper, binary_missing=Fal
     max_twos = (upper+1).bit_length()-1
     min_twos = 1
     if not binary_missing:
-        max_twos = min(max_twos, capacities[2] - len(need))
-        min_twos = max(1, 1 + v2(fixed[2]) - v2(demands) - sum(v2(p+1) for p in need))
+        max_twos = min(max_twos, capacities[2] - len(need) - other_free)
+        if not other_free:
+            min_twos = max(1, 1 + v2(fixed[2]) - v2(demands) - sum(v2(p+1) for p in need))
     bases = [(p, e) for p, e in capacities.items() if p != 2 and e]
     bases.extend((p, None) for p in sorted(need) if p != 2)
 
@@ -197,11 +216,11 @@ def census(table, count, unfinished=None, initial=None):
         if upper < lower:
             return
 
-        def add(p, x, next_lower):
+        def add(p, x, next_lower, extra=None):
             if p in fixed or x < need.get(p, 0) or gcd(x+1, saturated) != 1:
                 return
             new_fixed = {**fixed, p: x}
-            required = (missing | table.factors(x+1)) - new_fixed.keys()
+            required = (missing | (table.factors(x+1) if extra is None else extra)) - new_fixed.keys()
             search(new_fixed, demands*(x+1), product*x, required, next_lower, slots-1)
 
         if 2 in missing and free <= 1:
@@ -234,6 +253,62 @@ def census(table, count, unfinished=None, initial=None):
         if not free:
             for x, p in sorted(compulsory_options(need, upper).items()):
                 add(p, x, x+1)
+            return
+        if (table.lifts and lower > table.cutoff and 2 in fixed and free >= 2
+                and missing and upper + 1 > table.lifts[0]):
+            bits = component_bit_bound(product, demands, slots, 4000)
+            choice = forced_exponents(fixed, missing, need, saturated, free, bits) if bits else None
+            if choice is not None:
+                p, powers = choice
+                stats["required exterior power"] += 1
+                for x, extra in powers:
+                    add(p, x, lower, extra)
+                return
+        if lower > table.cutoff and free == 3 and 2 in missing and table.lifts:
+            certified_limit, exceptional_power = table.lifts
+            if upper + 1 <= certified_limit:
+                h = v2(demands) + sum(v2(p+1) for p in missing if p != 2)
+                log_bound = (upper+2).bit_length() - 1
+                # One high-weight outside base is compulsory above this threshold.
+                ceiling = h + 3*log_bound + 2
+                known = (fixed.keys() | missing) - {2}
+                available = [p for p in known if saturated % p]
+                c = prod(fermat_power(p) for p in available) * max(upper+1, exceptional_power)**2
+                # If the other two bases are small, all seed primes are known
+                # or have certified Fermat lift. The whole seed divides c*a.
+                length = c.bit_length()
+                smooth_ceiling = length + length.bit_length() + 2
+                assert (1 << smooth_ceiling) > c * smooth_ceiling
+                ceiling = max(ceiling, smooth_ceiling)
+                stats["three free before binary"] += 1
+                for a in range(v2(need[2]), ceiling + 1):
+                    add(2, 1 << a, lower)
+                for x, p in sorted(smooth_choices(
+                        table, fixed, demands, need, lower, upper, binary_missing=True).items()):
+                    add(p, x, x+1)
+                return
+        if lower > table.cutoff and 2 in fixed and free == 2:
+            h = v2(demands) + sum(v2(p+1) for p in missing)
+            if v2(fixed[2]) + 1 > h + 2*((upper+2).bit_length()-1):
+                stats["two free high binary"] += 1
+                for x, p in sorted(smooth_choices(
+                        table, fixed, demands, need, lower, upper, other_free=1).items()):
+                    add(p, x, x+1)
+                return
+            if table.lifts and upper + 1 <= table.lifts[0]:
+                stats["one exterior successor divisor"] += 1
+                for x, p in sorted(smooth_choices(
+                        table, fixed, demands, need, lower, upper, other_free=1).items()):
+                    add(p, x, x+1)
+                for x, (p, r) in successor_choices(
+                        fixed, demands, need, lower, upper, saturated).items():
+                    add(p, x, x+1, {r})
+                return
+        if (lower > table.cutoff and 2 in fixed and free >= 3 and table.lifts
+                and upper + 1 <= table.lifts[0]):
+            stats["bounded exterior powers"] += 1
+            for x, p, extra in bounded_successors(fixed, missing, lower, upper, saturated, free):
+                add(p, x, x+1, extra)
             return
         if lower > table.cutoff and 2 in missing and free == 2:
             # If both free bases are at most upper+1, their combined binary
@@ -283,12 +358,16 @@ if __name__ == "__main__":
     parser.add_argument("--gp", default="gp")
     parser.add_argument("--seeds", type=Path, default=Path("component-seed-witnesses.json"))
     parser.add_argument("--cutoff", type=int, default=5000000)
+    parser.add_argument("--lift-checker", type=Path,
+                        help="Compiled fermat_lifts.cpp, enabling the three-free-base split.")
+    parser.add_argument("--exterior-limit", type=int, default=125000000)
     parser.add_argument("--frontier", type=Path, help="Save unresolved states in an exploratory run.")
     parser.add_argument("counts", nargs="*", type=int, default=list(range(1, 11)))
     args = parser.parse_args()
     if not __debug__ or args.cutoff < 1000 or any(k < 1 for k in args.counts):
         raise ValueError("Enable assertions and select positive odd component counts.")
-    table = PrimePowers(args.cutoff, read_seeds(args.seeds, args.gp))
+    lifts = checked_lift_range(args.lift_checker.resolve(), args.exterior_limit) if args.lift_checker else None
+    table = PrimePowers(args.cutoff, read_seeds(args.seeds, args.gp), lifts)
     known = {1: {6}, 2: {60, 90}, 4: {87360}}
     for count in args.counts:
         if args.frontier is None:
