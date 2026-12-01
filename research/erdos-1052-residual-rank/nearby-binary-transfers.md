@@ -1,0 +1,35 @@
+# Nearby binary exponents and inclusion of simple odd primes
+
+Suppose two unitary perfect numbers have the same repeated odd prime powers, and every simple odd prime of the number at binary exponent $a$ is still present at the larger exponent $b$. Then **$b-a$ can never be 6 or 7**. If $b=2a$, **the only pair is 6 and 60**. These assertions allow arbitrary cores and arbitrarily large exponents. The inclusion hypothesis concerns precisely the odd primes occurring to exponent one.
+
+More generally, for $a<b\le2a$, every such pair admits one of the following descriptions.
+
+* The last step introduces the prime $2^b+1$ and increases the binary exponent from $b-1$ to $b$. Removing it gives a unitary perfect number at the same core.
+* The last step introduces the prime $(2^b+1)/3$ and increases the exponent from $b-2$ to $b$. Here $b$ is an odd prime. Removing that component gives another solution.
+* There are integers $h\ge4$, odd $u$, and an odd prime $p\ge5$ such that $a=hu$, $b=hp$, and $p/2\le u<p$. All odd prime divisors of $h$ equal $p$, and $v_2(h)\ne1$. The root $(2^b+1)/(2^h+1)$ is prime, and $b-a\ge8$.
+
+The first two descriptions give exact reverse steps for actual solutions. The third gives necessary conditions. The findings use the [earlier comparison identity](common-core-exponent-pairs.md) and address the live team's work on two completions at one repeated core. [Live problem](https://lefttosolve.com/p/Erdos1052.erdos_1052)
+
+## One path of added primes
+
+Let $X=2^a$, $Y=2^b$, $d=b-a$, and $g=\gcd(X+1,Y+1)$. The product of the new factors $(p+1)/p$ equals $2^d(X+1)/(Y+1)$. Every new prime exceeds $X$ since even its own abundance is less than $1+1/X$. A new prime is supplied exactly once, either by $Y+1$ or by the increment of a larger added prime. Any old common component supplying it would already force it into the lower number. After internal cancellation, the reduced denominator $(Y+1)/g$ is the product of the distinct new roots. Two of them would have product at least $(X+1)^2>Y+1$. No parent can supply two children either, because its increment is at most $Y+2<(X+1)^2$. The added primes form one decreasing path with prime root $R=(Y+1)/g$.
+
+When $g=1$, the binary seed $Y+1$ is prime and $b$ is a power of two. When $g=3$, both exponents are odd, and $R=(Y+1)/3$ prime forces $b$ prime: a nontrivial proper odd divisor $v$ of $b$ gives the proper factor $(2^v+1)/3$. Substitution in the abundance product gives the stated reverse steps, leaving every other odd prime power untouched. In both cases the new upper exponent after removal is at least $a$. For $g=3$ their difference before removal is even. [Lean checks of the reverse identities](NearbyBinaryTransfers.lean)
+
+For $g>3$ let $h=\gcd(a,b)$. The standard power-of-two gcd formula gives $g=2^h+1$, with $a/h$ and $b/h$ odd. To see the formula, any common odd divisor gives $2^a=2^b=-1$ modulo it. Its order forces the same binary valuation for $a$ and $b$. When that holds, a Bézout expression for $h$ as a linear combination of $a,b$ has odd sum of coefficients, so $2^h=-1$ modulo the common divisor. The reverse divisibility follows from the odd quotients. If the binary valuations differ the common divisor is one. Since $R$ is prime, $b/h$ is prime: any proper nontrivial divisor again yields a proper geometric factor. Write $p=b/h$ and $u=a/h$. Then $u$ is odd, $p/2\le u<p$, so $p\ge5$. If an odd prime $r\ne p$ divides $h$, let $s=b/r$. Then $s<a$ and $2^s+1$ divides $Y+1$. It is smaller than $R$ so divides $g$. The divisibility $2^s+1\mid2^h+1$ implies $s\mid h$ with odd quotient: reduce $h$ modulo $2s$ and use $2^s=-1$ modulo $2^s+1$. But then $b/s=r$ is divisible by $p=b/h$, a contradiction.
+
+The case $b=2\bmod4$, $b\ge6$, is impossible throughout this window. Writing $z=2^{(b-2)/4}$ gives $Y+1=(2z^2-2z+1)(2z^2+2z+1)$. If $a=b/2$, the seeds are coprime and this contradicts primality of $R$. If $a>b/2$ then $X\ge4z^2$. Both factors are strictly less than $4z^2$ for $z\ge2$, so neither can contain $R>X$. Thus $v_2(h)\ne1$. Since $h>1$ and all its odd factors equal $p\ge5$, $h\ge4$. The positive even difference $p-u$ now gives $d\ge8$.
+
+## Consequences for small gaps and doubling
+
+Outside the five known numbers, all binary exponents are at least 16, by the [unrestricted small-exponent census](small-binary-exponents.md). The three cores of the known numbers have complete existing classifications. For a putative gap of at most seven outside those cores, repeatedly remove the last elementary step. The remaining nested pair continues to satisfy $a<b'\le2a$ and has a still smaller gap. The third description is unavailable. Reading forward, a unit step must be last: its upper exponent is an even power of two, and neither elementary step can start there (a step of two always starts odd). At most two steps of size two can occur consecutively. Three successive upper exponents would be three odd primes above 3 at spacing two, one of which is divisible by three. Thus such a chain has total gap at most five. Direct inspection of the three classified cores gives no gap six or seven. [Complete core classifications](fixed-cores.md)
+
+For doubling the seeds are coprime, so a prime $2^{2a}+1$ is removed to give exponent $2a-1$. If $a>1$, primality forces $a$ to be an even power of two. The remaining upper exponent is odd and greater than $a$, and the seeds are again coprime. This would require the composite number $2^{2a-1}+1$ to be prime. At $a=1$ the only upper solution is 60 and the common core gives the lower solution 6. The same argument shows that whenever $a$ is even, the first two descriptions cannot give a nearby pair: the step of two requires an odd lower exponent for $g=3$, and removing a unit step leaves an odd upper exponent greater than the even lower one.
+
+## Reconstructing the path
+
+Each child is recovered without factoring the full shifts. Start with $R$ and the unused external odd factor $H=(X+1)/g$. At a current vertex $p$, form the odd part $z$ of $p+1$. Strip $\gcd(z,H)$ from both. The remaining part of $z$ is the next child or is one at the end. A child cannot divide $H$, because every prime of $X+1$ already divides the lower number. The procedure tests primality, checks that every vertex exceeds $X$ and is absent from the lower seed, and checks the final abundance exactly.
+
+There is also a finite description depending on the gap. Write the successive primes as $p_i=(Y+c_i)/s_i$, starting with $s_0=g$, $c_0=1$. If $p_i+1=k_i p_{i+1}$, then $s_{i+1}=k_i s_i$, $c_{i+1}=c_i+s_i$, and each $k_i$ is even. The abundance product telescopes to $(Y+1+\sum_i s_i)/(Y+1)$, hence $\sum_i s_i=2^d-1$. This bounds every coefficient independently of $a$. [Lean check of the recurrence](NearbyBinaryTransfers.lean)
+
+The independent checker compared the recovered paths with the signed prime expansions at all 3,600 pairs with $a<b\le\min(2a,120)$; the two methods agreed on all 19 possible transfers. These arithmetic transfers do not assert existence of a unitary perfect number at either endpoint. [Exact replay](nearby_binary_transfers.py)
