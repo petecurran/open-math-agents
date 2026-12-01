@@ -42,7 +42,7 @@ def large_two(small=313):
 
 
 @cache
-def variant(p,e,other):
+def variant(p,e,other,tail_min=0):
     if e==0:
         return 0,None
     n=p**e+1
@@ -53,6 +53,8 @@ def variant(p,e,other):
         n//=other
     if n==1:return used,None
     fs=prime_factors(n)
+    if tail_min:
+        return (used,None) if min(fs)>=tail_min else (used,False)
     if len(set(fs))==1 and fs[0]>=QMIN:return used,fs[0]
     return used,False
 
@@ -83,22 +85,24 @@ def head(p,t):
     return terms,geometric(p)*geometric(t)-mass
 
 
-def check_pair(p,t):
+def check_pair(p,t,tail_min=0):
+    tail_product = geometric(tail_min or QMIN)
+    tail_gain = tail_product if tail_min else gain(QMIN)
     # This loose bound leaves only pairs with a small first prime.
     if p>=5:
-        m=F(3,4)*(geometric(p)*geometric(t)*geometric(QMIN)-1)
-        if m<1 and BINARY*F(4,3)*gain(p)*gain(t)*gain(QMIN)<2*(1-m):
+        m=F(3,4)*(geometric(p)*geometric(t)*tail_product-1)
+        if m<1 and BINARY*F(4,3)*gain(p)*gain(t)*tail_gain<2*(1-m):
             return set(),[]
     terms,rem=head(p,t)
     forced=set();unresolved=[]
     for e,f in product(range(MAX_E+1),repeat=2):
-        ut,lq=variant(p,e,t);up,rq=variant(t,f,p)
+        ut,lq=variant(p,e,t,tail_min);up,rq=variant(t,f,p,tail_min)
         if lq is False or rq is False or lq and rq and lq!=rq:continue
         if e and up>e or f and ut>f:continue
         if lq or rq:
             forced.add(lq or rq)
             continue
-        outer=BINARY*gain(p**(e or MAX_E+1))*gain(t**(f or MAX_E+1))*gain(QMIN)
+        outer=BINARY*gain(p**(e or MAX_E+1))*gain(t**(f or MAX_E+1))*tail_gain
         classes={0,1,*[a for a,*_ in terms]}
         classes.add(max(max(classes),twos(p-1),twos(t-1))+1)
         for alpha in sorted(classes):
@@ -117,7 +121,7 @@ def check_pair(p,t):
                 if e==1 and pow(2,half,p)==p-1 or f==1 and pow(2,half,t)==t-1:continue
                 eligible.append((r,i,j))
             coef=F(3,4) if alpha==0 else F(1,2)
-            missing=coef*(rem+geometric(p)*geometric(t)/(QMIN-1))
+            missing=coef*(rem+geometric(p)*geometric(t)*(tail_product-1))
             if outer*prod(gain(r) for r,i,j in eligible)<2*(1-missing):continue
             states={(0,0):F(1)}
             for r,i,j in eligible:
