@@ -2,7 +2,7 @@
 from array import array
 from bisect import bisect_left, bisect_right
 from functools import lru_cache
-from math import gcd, isqrt
+from math import gcd, isqrt, prod
 
 
 def v2(n):
@@ -19,6 +19,12 @@ def odd_primes(limit):
             start = p*p//2
             flags[start::p] = bytes((len(flags)-1-start)//p+1)
     return array("I", (2*i+1 for i, flag in enumerate(flags) if flag))
+
+
+def prime_cover(limit):
+    # Adjacent search states use slightly different cutoffs. Reuse one sieve
+    # for all intervals of the same binary size.
+    return odd_primes(1 << max(10, (limit-1).bit_length()))
 
 
 def successor_choices(fixed, demands, need, lower, upper, saturated):
@@ -50,7 +56,7 @@ def successor_choices(fixed, demands, need, lower, upper, saturated):
     pair_weights = {remaining_weight - w for w in weights}
     smallest = min(pair_weights)
     highest = max(pair_weights)
-    primes = odd_primes(upper)
+    primes = prime_cover(upper)
     higher = {}
     for i in range(bisect_right(primes, isqrt(upper))):
         p = primes[i]
@@ -60,6 +66,10 @@ def successor_choices(fixed, demands, need, lower, upper, saturated):
             x *= p
     terms = list(limits.items())
     choices = {}
+    unfunded = demands // gcd(demands, 2*prod(fixed.values()))
+    for p in need:
+        while unfunded % p == 0:
+            unfunded //= p
 
     def test(h, b, r, power):
         if r in known:
@@ -70,6 +80,12 @@ def successor_choices(fixed, demands, need, lower, upper, saturated):
         x = h*power-1
         if gcd(x+1, saturated) != 1 or any(x % p == 0 for p in known):
             return
+        if unfunded > 1:
+            remaining = unfunded // gcd(unfunded, x)
+            while remaining % r == 0:
+                remaining //= r
+            if remaining != 1:
+                return
         base = higher.get(x)
         if base is None:
             i = bisect_left(primes, x)
@@ -122,7 +138,7 @@ def successor_choices(fixed, demands, need, lower, upper, saturated):
 
 def bounded_successors(fixed, missing, lower, upper, saturated, free):
     """Stream every odd power in the interval, with exact successor factors."""
-    primes = odd_primes(upper)
+    primes = prime_cover(upper)
     factors = array("H", [0]) * ((upper+1)//2+1)
     for i in range(bisect_right(primes, isqrt(upper+1))):
         p = primes[i]
@@ -131,7 +147,7 @@ def bounded_successors(fixed, missing, lower, upper, saturated, free):
         factors[start::p] = array("H", [p]) * count
 
     def candidates():
-        for i in range(bisect_left(primes, lower), len(primes)):
+        for i in range(bisect_left(primes, lower), bisect_right(primes, upper)):
             yield primes[i], primes[i]
         for i in range(bisect_right(primes, isqrt(upper))):
             p = primes[i]

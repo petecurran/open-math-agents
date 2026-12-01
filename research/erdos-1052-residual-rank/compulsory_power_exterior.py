@@ -17,6 +17,25 @@ def component_bit_bound(product, demands, slots, limit):
     return upper.bit_length()
 
 
+def inherited_bit_bound(fixed, slots, limit):
+    """Any subset of the present components also bounds the final completion."""
+    from math import prod
+    sizes = sorted((x for p,x in fixed.items() if p != 2),reverse=True)
+    product = prod(fixed.values())
+    demands = prod(x+1 for x in fixed.values())
+    best = component_bit_bound(product,demands,slots,limit)
+    for x in sizes:
+        product //= x
+        demands //= x+1
+        slots += 1
+        bound = component_bit_bound(product,demands,slots,best or limit)
+        if bound is not None:
+            best = bound
+        if slots > 12:
+            break
+    return best
+
+
 @cache
 def small_sieve():
     return SmallPrimes(200000)
@@ -30,26 +49,41 @@ def successor_head(p, e):
     return frozenset(factors), remainder
 
 
-def forced_exponents(fixed, missing, need, saturated, free, max_bits):
+def forced_exponents(fixed, missing, need, saturated, free, max_bits, max_weak=0, unpaid=1, large_count=0):
+    best = None
+    best_score = None
     known = fixed.keys() | missing
     for p in sorted(missing - {2}):
         e, power = 1, p
         choices = []
+        weak = 0
         while power.bit_length() <= max_bits:
             if power >= need[p] and gcd(power+1, saturated) == 1:
                 factors, remainder = successor_head(p, e)
                 new = factors - known
-                if len(new) <= free:
+                used = max(len(new), large_count + sum(unpaid % q != 0 for q in new))
+                if used <= free:
                     for q in known:
                         while remainder % q == 0:
                             remainder //= q
                     # A residual factor lies outside all known or head factors.
-                    if len(new) + int(remainder > 1) <= free:
-                        if not new:
+                    # Existing unnamed factors of unpaid exceed the small sieve.
+                    # A cofactor coprime to that debt needs another distinct prime.
+                    common = gcd(remainder,unpaid)
+                    while common > 1:
+                        remainder //= common
+                        common = gcd(remainder,common)
+                    if used + int(remainder > 1) <= free:
+                        weak += int(not new)
+                        if weak > max_weak:
                             break
                         choices.append((power,new))
             e += 1
             power *= p
         else:
-            return p, choices
-    return None
+            score = (weak, len(choices))
+            if weak == 0:
+                return p, choices
+            if best_score is None or score < best_score:
+                best, best_score = (p, choices), score
+    return best

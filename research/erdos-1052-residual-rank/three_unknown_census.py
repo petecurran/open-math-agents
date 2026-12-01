@@ -59,6 +59,10 @@ def controls():
                     or any(e > caps[p] for p,e in sf.items() if p != 2 and p in fixed)):
                 continue
             r = next(iter(unknown))
+            unassigned = demands//gcd(demands, 2*prod(fixed.values()))
+            unpaid = trial(unassigned)
+            if any(q not in need and q != r and x % (q**e) for q,e in unpaid.items()):
+                continue
             rw = {1,v2(r+1)} if gcd(r+1,saturated)==1 else {1}
             if any(sf[2]+w in options for w in rw):
                 expected[x]=(base,r)

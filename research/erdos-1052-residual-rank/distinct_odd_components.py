@@ -18,7 +18,8 @@ import json
 from check_ternary_closure import certify_primes
 from fixed_binary_ordered import full_factors
 from semismooth_successors import bounded_successors, successor_choices
-from compulsory_power_exterior import component_bit_bound, forced_exponents
+from compulsory_power_exterior import inherited_bit_bound, forced_exponents
+from residual_prime_debt import coprime_parts, progression_divisor, pure_or_neighbor
 
 
 def v2(n):
@@ -43,10 +44,12 @@ def read_seeds(path, gp):
 
 
 class PrimePowers:
-    def __init__(self, cutoff, seeds, lifts=None):
+    def __init__(self, cutoff, seeds, lifts=None, debt=None, exterior_limit=0):
         self.cutoff = cutoff
         self.seeds = seeds
         self.lifts = lifts
+        self.debt = debt
+        self.exterior_limit = lifts[0] if lifts else exterior_limit
         self.smallest = array("I", [0]) * (cutoff + 2)
         for p in range(2, isqrt(cutoff + 1) + 1):
             if not self.smallest[p]:
@@ -169,7 +172,7 @@ def smooth_choices(table, fixed, demands, need, lower, upper, binary_missing=Fal
     return choices
 
 
-def census(table, count, unfinished=None, initial=None):
+def census(table, count, unfinished=None, initial=None, pivot_only=False):
     stats = Counter()
     found = set()
 
@@ -254,17 +257,93 @@ def census(table, count, unfinished=None, initial=None):
             for x, p in sorted(compulsory_options(need, upper).items()):
                 add(p, x, x+1)
             return
-        if (table.lifts and lower > table.cutoff and 2 in fixed and free >= 2
-                and missing and upper + 1 > table.lifts[0]):
-            bits = component_bit_bound(product, demands, slots, 4000)
-            choice = forced_exponents(fixed, missing, need, saturated, free, bits) if bits else None
+        unpaid, large = 1, 0
+        if table.debt and free >= 2 and lower > table.cutoff and 2 in fixed:
+            unpaid = remaining_demand
+            for p in missing:
+                while unpaid % p == 0:
+                    unpaid //= p
+            if unpaid > 1:
+                fresh, large = table.debt.split(unpaid)
+                if len(fresh) + large > free:
+                    return
+                if fresh:
+                    stats["named debt prime"] += 1
+                    search(fixed, demands, product, missing | fresh, lower, slots)
+                    return
+                beyond_upper = large if upper+1 <= table.debt.limit else 0
+                if free >= 3:
+                    parts = coprime_parts(unpaid,fixed)
+                    if len(parts) > 1:
+                        large = max(large,sum(table.debt.split(value)[1] for value in parts))
+                        if large > free:
+                            stats["coprime debts"] += 1
+                            return
+                    if upper+1 <= table.debt.limit:
+                        beyond_upper = large
+                    else:
+                        for value in parts:
+                            modulus = max((2 << v2(valuation(x,p)) for p,x in fixed.items()
+                                           if (x+1) % value == 0),default=2)
+                            factor = progression_divisor(value,modulus,table.debt.limit,upper+1)
+                            if factor:
+                                stats["progression debt prime"] += 1
+                                search(fixed, demands, product, missing | {factor}, lower, slots)
+                                return
+                            if factor == 0:
+                                beyond_upper += table.debt.split(value)[1]
+                if beyond_upper:
+                    if beyond_upper == free:
+                        options = compulsory_options(need, upper)
+                    elif beyond_upper + 1 == free:
+                        options = smooth_choices(table, fixed, demands, need, lower, upper,
+                                                 other_free=free-1)
+                    else:
+                        options = None
+                    if options is not None:
+                        stats["large debt support"] += 1
+                        for x, p in sorted(options.items()):
+                            add(p, x, x+1)
+                        return
+                if (free == 2 and large and upper+1 < (table.debt.limit+1)**2
+                        and upper+1 <= 2048*table.debt.limit):
+                    # In a non-smooth least successor there is just one other
+                    # unknown prime r. If two primes divide the residual, the
+                    # least full power must itself be a prime x paying once,
+                    # and x+1 = h*r since r^2 > upper+1.
+                    stats["two residual bases"] += 1
+                    for x, p in smooth_choices(table, fixed, demands, need, lower, upper,
+                                               other_free=1).items():
+                        add(p, x, x+1)
+                    single, pairs = pure_or_neighbor(unpaid, table.debt.limit, upper)
+                    for r in single:
+                        search(fixed, demands, product, missing | {r}, lower, slots)
+                    for x, r in pairs:
+                        if x >= lower:
+                            add(x, x, x+1, {r})
+                    return
+        if (table.exterior_limit and lower > table.cutoff and 2 in fixed and free >= 2
+                and missing and (upper + 1 > table.exterior_limit or free >= 3 or pivot_only)):
+            bits = inherited_bit_bound(fixed, slots, 4000)
+            choice = forced_exponents(fixed, missing, need, saturated, free, bits,
+                                      max_weak=4 if free >= 3 or pivot_only else 0,
+                                      unpaid=unpaid, large_count=large) if bits else None
             if choice is not None:
                 p, powers = choice
                 stats["required exterior power"] += 1
                 for x, extra in powers:
                     add(p, x, lower, extra)
                 return
-        if lower > table.cutoff and free == 3 and 2 in missing and table.lifts:
+        if pivot_only and lower > table.cutoff and 2 in fixed and free >= 2:
+            if unfinished is None:
+                raise ArithmeticError(("unresolved compulsory-power search", fixed, lower, upper, slots, missing))
+            stats["unresolved"] += 1
+            unfinished.write(json.dumps([fixed, sorted(missing), lower, upper, slots]) + "\n")
+            unfinished.flush()
+            return
+        split_binary = lower > table.cutoff or (
+            table.lifts and upper-lower >= 200000 and upper <= 10**12)
+        if split_binary and free == 3 and 2 in missing and table.lifts:
             certified_limit, exceptional_power = table.lifts
             if upper + 1 <= certified_limit:
                 h = v2(demands) + sum(v2(p+1) for p in missing if p != 2)
@@ -295,7 +374,7 @@ def census(table, count, unfinished=None, initial=None):
                         table, fixed, demands, need, lower, upper, other_free=1).items()):
                     add(p, x, x+1)
                 return
-            if table.lifts and upper + 1 <= table.lifts[0]:
+            if table.exterior_limit and upper + 1 <= table.exterior_limit:
                 stats["one exterior successor divisor"] += 1
                 for x, p in sorted(smooth_choices(
                         table, fixed, demands, need, lower, upper, other_free=1).items()):
@@ -304,13 +383,13 @@ def census(table, count, unfinished=None, initial=None):
                         fixed, demands, need, lower, upper, saturated).items():
                     add(p, x, x+1, {r})
                 return
-        if (lower > table.cutoff and 2 in fixed and free >= 3 and table.lifts
-                and upper + 1 <= table.lifts[0]):
+        if (lower > table.cutoff and 2 in fixed and free >= 3 and table.exterior_limit
+                and upper + 1 <= table.exterior_limit):
             stats["bounded exterior powers"] += 1
             for x, p, extra in bounded_successors(fixed, missing, lower, upper, saturated, free):
                 add(p, x, x+1, extra)
             return
-        if lower > table.cutoff and 2 in missing and free == 2:
+        if split_binary and 2 in missing and free == 2:
             # If both free bases are at most upper+1, their combined binary
             # contribution is at most twice floor(log2(upper+2)).
             h = v2(demands) + sum(v2(p+1) for p in missing if p != 2)
