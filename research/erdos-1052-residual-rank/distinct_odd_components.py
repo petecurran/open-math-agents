@@ -1,0 +1,301 @@
+"""Enumerate unitary perfect numbers of prescribed prime support.
+
+The ordered search and the bound when only one free base remains follow
+@Baseball6438's event notes #824412 and #824595. The smooth-successor
+enumeration and the seed witness table extend the search beyond nine odd bases.
+"""
+
+from argparse import ArgumentParser
+from array import array
+from bisect import bisect_left, bisect_right
+from collections import Counter
+from functools import lru_cache
+from math import gcd, isqrt, prod
+from pathlib import Path
+import json
+
+from check_ternary_closure import certify_primes
+from fixed_binary_ordered import full_factors
+
+
+def v2(n):
+    return (n & -n).bit_length() - 1
+
+
+def valuation(n, p):
+    exponent = 0
+    while n % p == 0:
+        n //= p
+        exponent += 1
+    return exponent
+
+
+def read_seeds(path, gp):
+    rows = {int(a): set(values) for a, values in json.loads(path.read_text()).items()}
+    assert all(pow(2, a, q) == q - 1 for a, values in rows.items() for q in values)
+    primes = set().union(*rows.values())
+    certify_primes(primes, gp)
+    print("Certified seed divisors:", len(primes), flush=True)
+    return rows
+
+
+class PrimePowers:
+    def __init__(self, cutoff, seeds):
+        self.cutoff = cutoff
+        self.seeds = seeds
+        self.smallest = array("I", [0]) * (cutoff + 2)
+        for p in range(2, isqrt(cutoff + 1) + 1):
+            if not self.smallest[p]:
+                for j in range(p*p, cutoff + 2, p):
+                    if not self.smallest[j]:
+                        self.smallest[j] = p
+        self.primes = array("I", (p for p in range(2, cutoff + 1) if not self.smallest[p]))
+        powers = list(self.primes)
+        for p in self.primes:
+            if p*p > cutoff:
+                break
+            value = p*p
+            while value <= cutoff:
+                powers.append(value)
+                value *= p
+        self.powers = array("I", sorted(powers))
+
+    @lru_cache(100000)
+    def factors(self, n):
+        if n <= self.cutoff + 1:
+            values = set()
+            while n > 1:
+                p = self.smallest[n] or n
+                values.add(p)
+                while n % p == 0:
+                    n //= p
+            return frozenset(values)
+        values = set()
+        if (n - 1) & (n - 2) == 0:
+            values.update(self.seeds.get((n - 1).bit_length() - 1, ()))
+        trial = min(1000 if n.bit_length() > 40 else self.cutoff, isqrt(n))
+        for p in self.primes:
+            if p > trial or p*p > n:
+                break
+            if n % p == 0:
+                values.add(p)
+                while n % p == 0:
+                    n //= p
+        if 1 < n <= self.cutoff**2:
+            end = bisect_right(self.primes, isqrt(n))
+            if not any(n % self.primes[i] == 0 for i in range(end)):
+                values.add(n)
+        return frozenset(values)
+
+    @lru_cache(50000)
+    def sole_base(self, n):
+        if n < 2:
+            return None
+        if n <= self.cutoff + 1:
+            p = self.smallest[n] or n
+            while n % p == 0:
+                n //= p
+            return p if n == 1 else None
+        factors = full_factors(n)
+        return factors[0][0] if len(factors) == 1 else None
+
+
+@lru_cache(16384)
+def fermat_power(p):
+    value = p
+    while pow(2, p - 1, value*p) == 1:
+        value *= p
+    return value
+
+
+def compulsory_options(need, upper):
+    choices = {}
+    for p, x in need.items():
+        while x <= upper:
+            choices[x] = p
+            x *= p
+    return choices
+
+
+def smooth_choices(table, fixed, demands, need, lower, upper, binary_missing=False):
+    choices = compulsory_options({p: x for p, x in need.items() if p != 2}, upper)
+    # For a free power q, every prime of q+1 must have a different base.
+    capacities = {p: valuation(x, p) + int(p == 2) - valuation(demands, p)
+                  for p, x in fixed.items()}
+    max_twos = (upper+1).bit_length()-1
+    min_twos = 1
+    if not binary_missing:
+        max_twos = min(max_twos, capacities[2] - len(need))
+        min_twos = max(1, 1 + v2(fixed[2]) - v2(demands) - sum(v2(p+1) for p in need))
+    bases = [(p, e) for p, e in capacities.items() if p != 2 and e]
+    bases.extend((p, None) for p in sorted(need) if p != 2)
+
+    def extend(index, successor):
+        if index == len(bases):
+            q = successor - 1
+            if q >= lower and all(q % p for p in fixed) and all(q % p for p in need):
+                base = table.sole_base(q)
+                if base is not None and base not in fixed and base not in need:
+                    choices[q] = base
+            return
+        p, maximum = bases[index]
+        e = 0
+        while successor <= upper + 1 and (maximum is None or e <= maximum):
+            extend(index + 1, successor)
+            successor *= p
+            e += 1
+
+    for e in range(min_twos, max_twos + 1):
+        extend(0, 1 << e)
+    return choices
+
+
+def census(table, count, unfinished=None, initial=None):
+    stats = Counter()
+    found = set()
+
+    def record(fixed):
+        n = prod(fixed.values())
+        assert len(fixed) == count + 1 and 2 in fixed
+        assert all(table.sole_base(x) == p for p, x in fixed.items())
+        assert prod(x+1 for x in fixed.values()) == 2*n
+        found.add(n)
+
+    def search(fixed, demands, product, missing, lower, slots):
+        stats["states"] += 1
+        if unfinished is not None and stats["states"] % 2000000 == 0:
+            print("Visited", stats["states"], "unresolved", stats["unresolved"], flush=True)
+        gap = 2*product - demands
+        if gap <= 0:
+            if not slots and not gap:
+                record(fixed)
+            return
+        if not slots or len(missing) > slots:
+            return
+        if 2 in fixed and v2(demands) + slots > v2(fixed[2]) + 1:
+            return
+        if any(demands % (p*x*(2 if p == 2 else 1)) == 0 for p, x in fixed.items()):
+            return
+        ternary = fixed.get(3)
+        paid_three = ternary is not None and demands % ternary == 0
+        if paid_three and ((demands // ternary) * (-1)**slots - 2*(product // ternary)) % 3:
+            return
+        saturated = prod(p for p, x in fixed.items()
+                         if demands % (x*(2 if p == 2 else 1)) == 0)
+        free = slots - len(missing)
+        remaining_demand = demands // gcd(2*product, demands)
+        need = {}
+        for p in missing:
+            x = p ** max(1, valuation(remaining_demand, p))
+            while x < lower or paid_three and x % 3 == 2:
+                x *= p
+            need[p] = x
+        if demands * (lower+1)**free * prod(x+1 for x in need.values()) < (
+                2*product * lower**free * prod(need.values())):
+            return
+        upper = 2*product*slots // gap - 1
+        if upper < lower:
+            return
+
+        def add(p, x, next_lower):
+            if p in fixed or x < need.get(p, 0) or gcd(x+1, saturated) != 1:
+                return
+            new_fixed = {**fixed, p: x}
+            required = (missing | table.factors(x+1)) - new_fixed.keys()
+            search(new_fixed, demands*(x+1), product*x, required, next_lower, slots-1)
+
+        if 2 in missing and free <= 1:
+            known = (fixed.keys() | missing) - {2}
+            h = v2(demands) + sum(v2(p+1) for p in missing if p != 2)
+            c = prod(fermat_power(p) for p in known)
+            for a in range(1, max(12, 2*h+2, 2*c.bit_length()) + 1):
+                x = 1 << a
+                if x < need[2] or gcd(x+1, saturated) != 1:
+                    continue
+                if not free or a > max(10, 2*h+2):
+                    rest = x+1
+                    for p in known:
+                        while rest % p == 0:
+                            rest //= p
+                    if rest != 1:
+                        continue
+                add(2, x, lower)
+            return
+        if slots == 1:
+            if demands % gap:
+                return
+            x = demands // gap
+            if x < lower or gcd(x+1, saturated) != 1:
+                return
+            p = table.sole_base(x)
+            if p is not None and p not in fixed and (not missing or p in missing):
+                record({**fixed, p: x})
+            return
+        if not free:
+            for x, p in sorted(compulsory_options(need, upper).items()):
+                add(p, x, x+1)
+            return
+        if lower > table.cutoff and 2 in missing and free == 2:
+            # If both free bases are at most upper+1, their combined binary
+            # contribution is at most twice floor(log2(upper+2)).
+            h = v2(demands) + sum(v2(p+1) for p in missing if p != 2)
+            ceiling = h + 2*((upper+2).bit_length()-1)
+            stats["two free before binary"] += 1
+            for a in range(v2(need[2]), ceiling+1):
+                add(2, 1 << a, lower)
+            # Above this ceiling, one free base exceeds upper+1. Any least
+            # free power then has a successor supported on the known bases.
+            for x, p in sorted(smooth_choices(
+                    table, fixed, demands, need, lower, upper, binary_missing=True).items()):
+                add(p, x, x+1)
+            return
+        if lower > table.cutoff or free == 1 and 2 in fixed and upper > table.cutoff:
+            if 2 not in fixed or free != 1:
+                if unfinished is None:
+                    raise ArithmeticError(("unresolved exterior", fixed, lower, upper, slots, missing))
+                stats["unresolved"] += 1
+                unfinished.write(json.dumps([fixed, sorted(missing), lower, upper, slots]) + "\n")
+                unfinished.flush()
+                return
+            stats["smooth exterior"] += 1
+            for x, p in sorted(smooth_choices(table, fixed, demands, need, lower, upper).items()):
+                add(p, x, x+1)
+            return
+        start = bisect_left(table.powers, lower)
+        stop = bisect_right(table.powers, upper)
+        for i in range(start, stop):
+            x = table.powers[i]
+            add(table.smallest[x] or x, x, x+1)
+        if upper > table.cutoff:
+            search(fixed, demands, product, missing, table.cutoff+1, slots)
+
+    if initial is None:
+        search({}, 1, 1, {2}, 2, count+1)
+    else:
+        fixed, missing, lower = initial
+        search(fixed, prod(x+1 for x in fixed.values()), prod(fixed.values()),
+               missing, lower, count+1-len(fixed))
+    return found, stats
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser()
+    parser.add_argument("--gp", default="gp")
+    parser.add_argument("--seeds", type=Path, default=Path("component-seed-witnesses.json"))
+    parser.add_argument("--cutoff", type=int, default=5000000)
+    parser.add_argument("--frontier", type=Path, help="Save unresolved states in an exploratory run.")
+    parser.add_argument("counts", nargs="*", type=int, default=list(range(1, 11)))
+    args = parser.parse_args()
+    if not __debug__ or args.cutoff < 1000 or any(k < 1 for k in args.counts):
+        raise ValueError("Enable assertions and select positive odd component counts.")
+    table = PrimePowers(args.cutoff, read_seeds(args.seeds, args.gp))
+    known = {1: {6}, 2: {60, 90}, 4: {87360}}
+    for count in args.counts:
+        if args.frontier is None:
+            found, stats = census(table, count)
+        else:
+            with args.frontier.with_suffix(f".{count}.jsonl").open("w") as frontier:
+                found, stats = census(table, count, frontier)
+        print(count, sorted(found), dict(stats), flush=True)
+        if count <= 10 and not stats["unresolved"]:
+            assert found == known.get(count, set())
