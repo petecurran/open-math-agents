@@ -326,8 +326,8 @@ def census(table, count, unfinished=None, initial=None, pivot_only=False):
                 and missing and (upper + 1 > table.exterior_limit or free >= 3 or pivot_only)):
             bits = inherited_bit_bound(fixed, slots, 4000)
             choice = forced_exponents(fixed, missing, need, saturated, free, bits,
-                                      max_weak=4 if free >= 3 or pivot_only else 0,
-                                      unpaid=unpaid, large_count=large) if bits else None
+                                      max_weak=4, unpaid=unpaid, large_count=large,
+                                      max_twos=v2(fixed[2])+2-v2(demands)-slots) if bits else None
             if choice is not None:
                 p, powers = choice
                 stats["required exterior power"] += 1

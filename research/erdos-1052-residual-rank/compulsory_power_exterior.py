@@ -49,7 +49,7 @@ def successor_head(p, e):
     return frozenset(factors), remainder
 
 
-def forced_exponents(fixed, missing, need, saturated, free, max_bits, max_weak=0, unpaid=1, large_count=0):
+def forced_exponents(fixed, missing, need, saturated, free, max_bits, max_weak=0, unpaid=1, large_count=0, max_twos=None):
     best = None
     best_score = None
     known = fixed.keys() | missing
@@ -58,7 +58,8 @@ def forced_exponents(fixed, missing, need, saturated, free, max_bits, max_weak=0
         choices = []
         weak = 0
         while power.bit_length() <= max_bits:
-            if power >= need[p] and gcd(power+1, saturated) == 1:
+            if (power >= need[p] and gcd(power+1, saturated) == 1
+                    and (max_twos is None or (power+1) % (1 << (max_twos+1)) != 0)):
                 factors, remainder = successor_head(p, e)
                 new = factors - known
                 used = max(len(new), large_count + sum(unpaid % q != 0 for q in new))
