@@ -15,20 +15,28 @@ ORDINARY=tuple(p for p in primes(1300) if p not in TRACKED)
 
 
 @cache
-def ordinary(denominators):
+def ordinary(denominators, count=12, odd_simple=False):
     prices=tuple(F(d+1,d) if d else F(1) for d in denominators)
     weights=[]
     for p in ORDINARY:
         charge=prod(lam for q,lam in zip(TRACKED,prices) if (p+1)%q==0)
-        weights.append(max(F(p*p+1,p*p),F(p+1,p)/charge))
+        simple = F(p+1,p)/charge
+        if odd_simple and p % 9 in (5, 8):
+            simple = F(1)
+        weights.append(max(F(p*p+1,p*p),simple))
     weights.sort(reverse=True)
-    assert weights[11]>F(1302,1301)
-    return tuple(prod(weights[:k]) for k in range(13))
+    assert weights[count-1]>F(1302,1301)
+    return tuple(prod(weights[:k]) for k in range(count+1))
 
 
-def bound(bins,denominators):
+def bound(bins,denominators,count=12):
+    odd_simple = count % 2 == 1 and bins[0] == (1,1)
+    if odd_simple and any(p != 3 and lo and lo == hi and pow(p,lo,9) in (5,8)
+                          for p,(lo,hi) in zip(TRACKED,bins)):
+        return F(0)
     receipts=prod(q**lo+1 for q,(lo,hi) in zip(TRACKED,bins) if lo and lo==hi)
-    total=F(2049,2048)
+    binary_minimum = 1 << (count-1)
+    total=F(binary_minimum+1,binary_minimum)
     for q,(lo,hi),d in zip(TRACKED,bins,denominators):
         paid=0
         while receipts%q==0:
@@ -43,7 +51,7 @@ def bound(bins,denominators):
             assert d==0
         if lo:
             total*=F(q**lo+1,q**lo)
-    return total*ordinary(tuple(denominators))[12-sum(lo>0 for lo,hi in bins)]
+    return total*ordinary(tuple(denominators),count,odd_simple)[count-sum(lo>0 for lo,hi in bins)]
 
 
 def classify(e):
