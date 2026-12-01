@@ -19,6 +19,8 @@ Here $M$ may be taken to be any integer. At $c=3/5$ one can always take $q=3$ an
 
 ## Where the cyclotomic degree lies
 
+Lean verifies the polynomial factorization, the sum of the degrees, and the odd complementary divisor for each index in the product. [CyclotomicSuccessorMass.lean](CyclotomicSuccessorMass.lean)
+
 Factor $b^e+1=\prod_{d\mid e,\ d\text{ odd}}\Phi_{2e/d}(b)$. The indices $m=2e/d$ have total degree $e$. More precisely, choose a uniform odd integer $j$ from $[1,2e]$. The integer $d=\gcd(j,2e)$ occurs with probability $\varphi(2e/d)/e$. For any odd prime power $p^i\mid e$, the probability it divides $j$ equals $1/p^i$. Consequently
 $$
  \mathbb E\log d\le \sum_{p\mid e}\frac{\log p}{p-1}=O(\log\log e).
