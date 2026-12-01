@@ -85,8 +85,9 @@ def smooth_products(primes,caps,upper):
     yield from generate(0,1)
 
 
-def search(a,table,initial,minimum):
+def search(a,table,initial,minimum,*,exponent_floors=None,initial_least=3,report_open=None):
     binary=2**a
+    floors=exponent_floors or {}
     counts=Counter()
     hits=[]
     examples=[]
@@ -129,7 +130,7 @@ def search(a,table,initial,minimum):
                         if len(fs)!=1:
                             return
                         p,e=fs[0]
-                        if p in new or e<minimum:
+                        if p in new or e<max(minimum,floors.get(p,0)):
                             return
                         new[p]=e
                     assert (2**a+1)*prod(p**e+1 for p,e in new.items())==2**(a+1)*prod(p**e for p,e in new.items())
@@ -144,28 +145,41 @@ def search(a,table,initial,minimum):
                 counts['last_pairs']+=1
                 return
         gap=2*den-num
+        least=max(least,(num+gap-1)//gap)
         maxq=2*den*remaining//gap
         if least>maxq:
             return
         exhausted=prod(p for p,e in fixed.items() if demand[p]==e)
 
         def least_required(p,start):
-            q=p**max(minimum,demand[p])
+            q=p**max(minimum,demand[p],floors.get(p,0))
             while q<start or gcd(q+1,exhausted)>1:
                 q*=p
             return q
 
         # Lack of enough reciprocal contribution excludes all possible completions.
-        allowance=slots*((10**24+least-1)//least)
-        for p in required:
-            q=least_required(p,least)
-            allowance+=(10**24+q-1)//q
-        if 2*den*allowance<gap*10**24:
+        def enough_mass(cutoff):
+            allowance=slots*((10**24+cutoff-1)//cutoff)
+            for p in required:
+                q=least_required(p,cutoff)
+                allowance+=(10**24+q-1)//q
+            return 2*den*allowance>=gap*10**24
+
+        if not enough_mass(least):
             return
+        if slots>1 and maxq-least>8000 and not enough_mass(maxq):
+            lo,hi=least,maxq
+            while lo+1<hi:
+                mid=(lo+hi)//2
+                if enough_mass(mid):
+                    lo=mid
+                else:
+                    hi=mid
+            maxq=lo
         known=set(fixed)|required
 
         def descend(q,p,e,factors):
-            if p in fixed or e<max(minimum,demand[p]) or num*(q+1)>2*den*q:
+            if p in fixed or e<max(minimum,demand[p],floors.get(p,0)) or num*(q+1)>2*den*q:
                 return
             budget=remaining
             new=0
@@ -186,13 +200,16 @@ def search(a,table,initial,minimum):
             end=bisect_right(table.values,maxq)
             for i in range(bisect_left(table.values,least),end):
                 q,p,e=table.rows[i]
-                if p not in fixed and e>=max(minimum,demand[p]) and gcd(q+1,exhausted)==1:
+                increment=q+1
+                if (increment & -increment) > (1 << (slots+(p in required))):
+                    continue
+                if p not in fixed and e>=max(minimum,demand[p]) and gcd(increment,exhausted)==1:
                     descend(q,p,e,table.factors(q+1))
         # If slots vanish all remaining bases are known, including those above the table.
         start=least if slots<=1 else max(least,table.limit+1)
         if start<=maxq:
             for p in required:
-                e=max(minimum,demand[p])
+                e=max(minimum,demand[p],floors.get(p,0))
                 q=p**e
                 while q<start:
                     e+=1
@@ -225,10 +242,12 @@ def search(a,table,initial,minimum):
                     tail+=(10**24+q-1)//q
                 if 2*den*tail>=gap*10**24:
                     counts['open']+=1
+                    if report_open:
+                        report_open(fixed,slots,start,maxq)
                     if len(examples)<3:
                         examples.append((tuple(sorted(fixed.items())),slots,start,maxq))
 
-    visit(initial,demand,fixed_num,fixed_den,3)
+    visit(initial,demand,fixed_num,fixed_den,initial_least)
     return counts,hits,examples
 
 
