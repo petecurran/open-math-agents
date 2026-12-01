@@ -7,6 +7,7 @@ import json
 
 from outside_seed_census import complete, weight
 from seed_prime_orders import primes
+from period_mass_bound import SmallPrimes
 from check_ternary_closure import certify_primes
 
 
@@ -31,8 +32,12 @@ def outside_mass_possible(a, bases, trial):
 def run(bound, period_file, seed_file, gp):
     original = json.loads(period_file.read_text())
     menus = {}
+    partial = []
     for d in range(bound//2+1,bound+1):
         factors = original[str(d)]
+        if factors is None:
+            partial.append(d)
+            continue
         assert prod(factors)==(1<<d)-1
         menus[d] = sorted(set(factors))
     periods = {p for bases in menus.values() for p in bases}
@@ -49,6 +54,15 @@ def run(bound, period_file, seed_file, gp):
           "period primes",len(periods),flush=True)
     known = {6:1,60:2,90:4,87360:6,146361946186458562560000:2340}
     answers = set()
+    if partial:
+        sieve = SmallPrimes(100000)
+        for d in partial:
+            # The full prime pool divides 2^d-1 and can supply at most d
+            # binary units. The half-weight inequality thus gives a <= 2d
+            # above the independently classified low exponents.
+            assert not sieve.possible(d), ("incomplete period",d)
+            answers.update(n for n in (6,60,90,87360) if d%known[n]==0)
+        print("Partially factored periods closed by integer abundance bounds:",len(partial),flush=True)
     calls = attempts = 0
     tail_tests = 0
     trial = primes(1000)
