@@ -172,9 +172,28 @@ def smooth_choices(table, fixed, demands, need, lower, upper, binary_missing=Fal
     return choices
 
 
-def census(table, count, unfinished=None, initial=None, pivot_only=False):
+def census(table, count, unfinished=None, initial=None, pivot_only=False, domains=None):
+    """With domains, restrict each named full power to an inclusive interval.
+
+    A pair (0, 0) forbids the base. None as upper bound allows all higher
+    exponents. Required bases with positive lower bounds belong in initial.
+    """
     stats = Counter()
     found = set()
+
+    restricted = domains is not None
+    limits = domains or {}
+    banned = {p for p, (_, maximum) in limits.items() if maximum == 0}
+
+    def permitted(p, x):
+        lower_bound, upper_bound = limits.get(p, (1, None))
+        return x >= lower_bound and (upper_bound is None or x <= upper_bound)
+
+    def supported(value, bases):
+        for p in bases:
+            while value % p == 0:
+                value //= p
+        return value == 1
 
     def record(fixed):
         n = prod(fixed.values())
@@ -183,10 +202,12 @@ def census(table, count, unfinished=None, initial=None, pivot_only=False):
         assert prod(x+1 for x in fixed.values()) == 2*n
         found.add(n)
 
-    def search(fixed, demands, product, missing, lower, slots):
+    def search(fixed, demands, product, missing, lower, slots, binary_floor=0):
         stats["states"] += 1
         if unfinished is not None and stats["states"] % 2000000 == 0:
             print("Visited", stats["states"], "unresolved", stats["unresolved"], flush=True)
+        if banned & missing:
+            return
         gap = 2*product - demands
         if gap <= 0:
             if not slots and not gap:
@@ -209,22 +230,86 @@ def census(table, count, unfinished=None, initial=None, pivot_only=False):
         need = {}
         for p in missing:
             x = p ** max(1, valuation(remaining_demand, p))
+            if restricted:
+                if p == 2:
+                    x = max(x, 1 << max(1, count-1, binary_floor))
+                x = max(x, limits.get(p, (1, None))[0])
             while x < lower or paid_three and x % 3 == 2:
                 x *= p
+            if restricted and not permitted(p, x):
+                return
             need[p] = x
         if demands * (lower+1)**free * prod(x+1 for x in need.values()) < (
                 2*product * lower**free * prod(need.values())):
             return
+        if restricted and free >= 2 and lower <= 1024:
+            # The smallest admissible power of each different free base gives
+            # a simultaneous upper bound on the remaining abundance.
+            seen = fixed.keys() | missing
+            weights = []
+            stop = min(4096, table.cutoff)
+            index = bisect_left(table.powers, lower)
+            while index < len(table.powers) and len(weights) < free:
+                x = table.powers[index]
+                if x > stop:
+                    break
+                p = table.smallest[x] or x
+                if p not in seen and permitted(p, x) and gcd(x+1, saturated) == 1:
+                    weights.append(x)
+                    seen.add(p)
+                index += 1
+            weights.extend([stop+1] * (free-len(weights)))
+            numerator = demands * prod(x+1 for x in weights) * prod(x+1 for x in need.values())
+            denominator = 2*product * prod(weights) * prod(need.values())
+            if numerator < denominator:
+                return
         upper = 2*product*slots // gap - 1
         if upper < lower:
             return
 
-        def add(p, x, next_lower, extra=None):
+        def add(p, x, next_lower, extra=None, floor=binary_floor):
             if p in fixed or x < need.get(p, 0) or gcd(x+1, saturated) != 1:
+                return
+            if restricted and not permitted(p, x):
                 return
             new_fixed = {**fixed, p: x}
             required = (missing | (table.factors(x+1) if extra is None else extra)) - new_fixed.keys()
-            search(new_fixed, demands*(x+1), product*x, required, next_lower, slots-1)
+            if restricted and (len(required) >= slots or banned & required):
+                return
+            search(new_fixed, demands*(x+1), product*x, required, next_lower, slots-1, floor)
+
+        if restricted and free == 0:
+            support = fixed.keys() | missing
+            if supported(remaining_demand, support):
+                for x, p in compulsory_options(need, upper).items():
+                    if supported(x+1, support):
+                        add(p, x, x+1, set())
+            return
+        if restricted and free == 1 and 2 in fixed and slots > 1 and upper <= table.cutoff:
+            choices = smooth_choices(table, fixed, demands, need, lower, upper)
+            for x, p in choices.items():
+                add(p, x, x+1)
+            return
+        if restricted and 2 in missing and (free == 1 or free == 2 and 300 <= upper <= 10**12):
+            known_twos = v2(demands) + sum(v2(p+1) for p in missing if p != 2)
+            ceiling = known_twos + free * ((upper+2).bit_length()-1)
+            for a in range(v2(need[2]), ceiling+1):
+                add(2, 1 << a, lower)
+            # A higher exponent requires one unnamed base above upper+1.
+            # With one free base the least power must be compulsory and smooth
+            # after incrementing. With two, a least free power must also be smooth.
+            floor = max(binary_floor, ceiling+1)
+            if free == 1:
+                odd_need = {p: x for p, x in need.items() if p != 2}
+                support = fixed.keys() | missing
+                for x, p in compulsory_options(odd_need, upper).items():
+                    if supported(x+1, support):
+                        add(p, x, x+1, set(), floor)
+            else:
+                choices = smooth_choices(table, fixed, demands, need, lower, upper, binary_missing=True)
+                for x, p in choices.items():
+                    add(p, x, x+1, floor=floor)
+            return
 
         if 2 in missing and free <= 1:
             known = (fixed.keys() | missing) - {2}
